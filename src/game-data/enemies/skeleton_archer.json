@@ -1,0 +1,26 @@
+{
+  "id": "SKELETON_ARCHER",
+  "name": "Skeleton Archer",
+  "role": "RANGED",
+  "family": "UNDEAD",
+  "points": 4,
+  "attributes": {
+    "MIGHT": 6,
+    "CONSTITUTION": 5,
+    "DEXTERITY": 11,
+    "INTELLECT": 2,
+    "RESOLVE": 8
+  },
+  "ranks": {
+    "BOW": 4,
+    "DETECTION": 2
+  },
+  "maxHitPoints": 9,
+  "attack": {
+    "skill": "BOW",
+    "baseDamage": 7
+  },
+  "armour": 4,
+  "forbidsEscape": false,
+  "loot": "undead"
+}

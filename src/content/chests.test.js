@@ -113,7 +113,7 @@ describe('the tables chests and enemies name', () => {
 
   // @spec LOOT-DATA-003
   it('names every way a chest table falls short of a drop table', () => {
-    const item = lootTables().goblin.items[0];
+    const item = lootTables().goblin_warrior.items[0];
     const make = (over) => createLootTable({
       id: 'x', odds: { LEGENDARY: 0.01, EPIC: 0.02, RARE: 0.05, UNCOMMON: 0.1 },
       gold: { min: 5, max: 10 }, draws: { count: 2, chance: 1 }, items: [item], ...over,

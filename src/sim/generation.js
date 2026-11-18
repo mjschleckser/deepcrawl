@@ -401,6 +401,7 @@ function placeChests(floor, rng, { rooms, taken, thresholds, archetype }) {
  * @spec GEN-PLAN-003
  * @spec GEN-PLAN-004
  * @spec GEN-PLAN-009
+ * @spec GEN-PLAN-011
  */
 export function generatePlan({ seed, depth = 4, archetype = DEFAULT_ARCHETYPE }) {
   const rng = makeRng(seed);
@@ -410,6 +411,8 @@ export function generatePlan({ seed, depth = 4, archetype = DEFAULT_ARCHETYPE })
     floors.push({
       id: `floor-${i + 1}`,
       archetype,
+      // Its place on the stairway down, which is what the dungeon's difficulty grows with.
+      floorNumber: i + 1,
       depthLabel: `B${i + 1}`,
       seed: rng.int(1, 0x7fffffff),
       links: [],
@@ -443,5 +446,31 @@ export function generatePlan({ seed, depth = 4, archetype = DEFAULT_ARCHETYPE })
     seed,
     floors,
     entrance: { floorId: floors[0].id, arriveAt: ArrivalRule.STAIRS_UP },
+  };
+}
+
+/**
+ * A plan with every floor numbered by its place on the stairway down: the entrance is
+ * one, and each floor its stairs down reach is one more. Pits are shortcuts, so they
+ * number nothing. For a plan saved before floors carried a number.
+ *
+ * @spec GEN-PLAN-011
+ * @spec GEN-PLAN-012
+ */
+export function numberFloors(plan) {
+  const byId = new Map(plan.floors.map((f) => [f.id, f]));
+  const numbers = new Map([[plan.entrance.floorId, 1]]);
+  const queue = [plan.entrance.floorId];
+  while (queue.length > 0) {
+    const id = queue.shift();
+    for (const link of byId.get(id)?.links ?? []) {
+      if (link.via !== TileFeature.STAIRS_DOWN || numbers.has(link.toFloorId)) continue;
+      numbers.set(link.toFloorId, numbers.get(id) + 1);
+      queue.push(link.toFloorId);
+    }
+  }
+  return {
+    ...plan,
+    floors: plan.floors.map((f) => ({ ...f, floorNumber: numbers.get(f.id) ?? 1 })),
   };
 }

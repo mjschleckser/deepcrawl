@@ -50,7 +50,7 @@ guarantees it with.
 
 ## The dungeon plan
 
-- [x] **GEN-PLAN-001**: The system shall produce the dungeon plan before any floor is generated, naming each floor's id, archetype, and depth label.
+- [x] **GEN-PLAN-001**: The system shall produce the dungeon plan before any floor is generated, naming each floor's id, archetype, floor number, and depth label.
 - [x] **GEN-PLAN-002**: The system shall name, for every connector in the plan, a destination floor that the plan also contains.
 - [x] **GEN-PLAN-003**: The system shall designate exactly one floor in the plan as the entrance, with the arrival rule that sets the tile the campaign begins on.
 - [x] **GEN-PLAN-004**: The system shall give a connector a destination floor and an arrival rule rather than a destination tile.
@@ -58,6 +58,8 @@ guarantees it with.
 - [x] **GEN-PLAN-006**: The system shall resolve an arrival rule of `RANDOM_ROOM` to a tile drawn from a room on the destination floor.
 - [x] **GEN-PLAN-007**: The system shall generate a floor the first time it is asked for, and shall return the same floor on every later request.
 - [x] **GEN-PLAN-009**: The system shall give the upward staircase of every floor reached by stairs down a connector back to the floor those stairs descend from, and shall give the entrance's upward staircase no destination.
+- [x] **GEN-PLAN-011**: The system shall number the entrance floor one and each floor reached from it by stairs down one more than the floor above it, and shall leave every floor's number unchanged by any pit that skips a floor.
+- [x] **GEN-PLAN-012**: When a saved plan names no floor numbers, the system shall number its floors by the same rule from the stairs that join them.
 - [x] **GEN-PLAN-010**: The system shall resolve an arrival rule of `STAIRS_DOWN` to the downward staircase on the destination floor that leads to the floor the party is leaving.
 
 ## Re-stocking

@@ -201,14 +201,14 @@ number. Asking draws nothing and changes nothing.
 
 ### What the numbers come out at
 
-The calibration anchor is a fresh party against a floor-one goblin, as the game's own
-files author them.
+The calibration anchor is a fresh party against a floor-one Goblin Warrior, as the
+game's own files author it.
 
 | | Base damage | Armour | Hit points |
 |---|---|---|---|
 | Bram: shortsword, round shield, chainmail | 10.8 | 6 | 30 |
 | Isolde: quarterstaff, robe | 7 | 0 | 18 |
-| Goblin | 4.6 | 2 | 9 |
+| Goblin Warrior | 4.6 | 2 | 9 |
 
 An attack from Bram finishes a goblin, and one from Isolde takes two. A goblin's attack
 is worth 1 against Bram's mail and shield and 5 against Isolde's robe, so a goblin's danger falls

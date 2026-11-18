@@ -1,0 +1,25 @@
+{
+  "id": "ZOMBIE_LURKER",
+  "name": "Zombie Lurker",
+  "role": "MELEE",
+  "family": "UNDEAD",
+  "points": 3,
+  "attributes": {
+    "MIGHT": 8,
+    "CONSTITUTION": 12,
+    "DEXTERITY": 4,
+    "INTELLECT": 1,
+    "RESOLVE": 10
+  },
+  "ranks": {
+    "BLUNT": 3
+  },
+  "maxHitPoints": 20,
+  "attack": {
+    "skill": "BLUNT",
+    "baseDamage": 6
+  },
+  "armour": 1,
+  "forbidsEscape": false,
+  "loot": "undead"
+}

@@ -3,9 +3,10 @@ import { makeRng } from './rng.js';
 import { createFloor, setEdge, EdgeKind, Direction } from './floor.js';
 import { totalLevel } from './party.js';
 import { MAX_ENEMY_GROUP } from './combat.js';
+import { armourOf } from './items.js';
 import {
-  ROSTER, BANDS, EnemyRole,
-  assembleBand, createRoamer, crossingCost, noticeRange,
+  ROSTER, EnemyRole,
+  assembleBand, encounterBudget, createRoamer, crossingCost, noticeRange,
   giveTicks, roamerSees, awarenessOf, isAware, forgetParty,
   selectEnemyTarget, occupantsFor,
 } from './enemies.js';
@@ -27,10 +28,12 @@ describe('the roster', () => {
   // @spec ENEMY-ROSTER-001
   // @spec ENEMY-ROSTER-002
   // @spec ENEMY-ROSTER-003
-  it("gives every enemy a character's fields and exactly one role", () => {
+  it("gives every enemy a character's fields, a family, points, and exactly one role", () => {
     for (const enemy of Object.values(ROSTER)) {
       expect(enemy.id).toBeTruthy();
       expect(enemy.name).toBeTruthy();
+      expect(enemy.family).toBeTruthy();
+      expect(Number.isInteger(enemy.points)).toBe(true);
       expect(Object.values(EnemyRole)).toContain(enemy.role);
       expect(enemy.row).toBeUndefined();
       expect(Object.keys(enemy.attributes)).toHaveLength(5);
@@ -49,17 +52,48 @@ describe('the roster', () => {
 
   // @spec ENEMY-ROSTER-010
   it("sums an enemy's level from its ranks, as a character's is summed", () => {
-    const summed = Object.values(ROSTER.GOBLIN.ranks).reduce((a, b) => a + b, 0);
+    const summed = Object.values(ROSTER.GOBLIN_WARRIOR.ranks).reduce((a, b) => a + b, 0);
 
-    expect(totalLevel(ROSTER.GOBLIN)).toBe(summed);
-    expect(totalLevel(ROSTER.GOBLIN_MAGE)).toBeGreaterThan(totalLevel(ROSTER.GOBLIN));
+    expect(totalLevel(ROSTER.GOBLIN_WARRIOR)).toBe(summed);
+    expect(totalLevel(ROSTER.GOBLIN_SHAMAN)).toBeGreaterThan(totalLevel(ROSTER.GOBLIN_SCOUT));
   });
 
   // @spec ENEMY-ROSTER-004
-  it('holds the three goblins of the first floor', () => {
-    expect(ROSTER.GOBLIN).toMatchObject({ role: EnemyRole.MELEE });
-    expect(ROSTER.GOBLIN_ARCHER).toMatchObject({ role: EnemyRole.RANGED });
-    expect(ROSTER.GOBLIN_MAGE).toMatchObject({ role: EnemyRole.CASTER });
+  it('holds the goblin family: a scout, a warrior, and a shaman', () => {
+    const goblins = { GOBLIN_SCOUT: EnemyRole.RANGED, GOBLIN_WARRIOR: EnemyRole.MELEE, GOBLIN_SHAMAN: EnemyRole.CASTER };
+    for (const [id, role] of Object.entries(goblins)) {
+      expect(ROSTER[id]).toMatchObject({ family: 'GOBLIN', role, loot: id.toLowerCase() });
+    }
+    expect(Object.values(ROSTER).filter((e) => e.family === 'GOBLIN')).toHaveLength(3);
+  });
+
+  // @spec ENEMY-ROSTER-013
+  it('holds the undead family: a lurker, a warrior, an archer, a stalker, and a mage', () => {
+    const undead = {
+      ZOMBIE_LURKER: EnemyRole.MELEE,
+      SKELETON_WARRIOR: EnemyRole.MELEE,
+      SKELETON_ARCHER: EnemyRole.RANGED,
+      GHOUL_STALKER: EnemyRole.MELEE,
+      SKELETON_MAGE: EnemyRole.CASTER,
+    };
+    for (const [id, role] of Object.entries(undead)) {
+      expect(ROSTER[id]).toMatchObject({ family: 'UNDEAD', role, loot: 'undead' });
+    }
+    expect(Object.values(ROSTER).filter((e) => e.family === 'UNDEAD')).toHaveLength(5);
+  });
+
+  // @spec ENEMY-ROSTER-007
+  it("takes an enemy's armour as authored", () => {
+    const { SKELETON_WARRIOR: skeleton, GOBLIN_WARRIOR: goblin } = ROSTER;
+
+    expect(armourOf(goblin)).toBe(2);
+    // A skeleton turns aside far more of every blow than a goblin does.
+    expect(armourOf(skeleton)).toBeGreaterThan(armourOf(goblin) * 2);
+  });
+
+  // @spec ENEMY-ROSTER-008
+  it('is worth fourteen to the pot for every point', () => {
+    for (const enemy of Object.values(ROSTER)) expect(enemy.potValue).toBe(enemy.points * 14);
   });
 
   // @spec ENEMY-ROSTER-005
@@ -73,59 +107,103 @@ describe('the roster', () => {
   });
 });
 
-describe('bands', () => {
+describe('encounters', () => {
+  // A roster made for the arithmetic: two families, and one point costs one.
+  const member = (id, family, points) => ({ id, name: id, family, points, attributes: { DEXTERITY: 10 } });
+  const roster = {
+    ONE: member('ONE', 'SMALL', 1),
+    THREE: member('THREE', 'SMALL', 3),
+    FIVE: member('FIVE', 'BIG', 5),
+    NINE: member('NINE', 'BIG', 9),
+  };
+  const rules = { budget: { firstFloor: 6, perFloor: 2 }, potPerPoint: 14 };
+  const band = (floorNumber, seed, over = {}) => assembleBand({ floorNumber, rng: makeRng(seed), roster, rules, ...over });
+  const spent = (b) => b.members.reduce((sum, m) => sum + m.points, 0);
+
   // @spec ENEMY-BAND-001
-  // @spec ENEMY-BAND-006
-  it('fields a goblin warband of two to four goblins', () => {
-    for (let seed = 1; seed < 40; seed++) {
-      const band = assembleBand(BANDS.GOBLIN_WARBAND, makeRng(seed));
-      expect(band.members.length).toBeGreaterThanOrEqual(2);
-      expect(band.members.length).toBeLessThanOrEqual(4);
-      expect(band.members.every((m) => m.id.startsWith('GOBLIN'))).toBe(true);
-    }
+  it('budgets six points on the first floor and two more on each floor below', () => {
+    expect(encounterBudget(1, rules)).toBe(6);
+    expect(encounterBudget(2, rules)).toBe(8);
+    expect(encounterBudget(4, rules)).toBe(12);
+    expect(encounterBudget(1)).toBe(6);
   });
 
   // @spec ENEMY-BAND-002
-  it('varies the count from the seed', () => {
-    const sizes = new Set();
-    for (let seed = 1; seed < 40; seed++) sizes.add(assembleBand(BANDS.GOBLIN_WARBAND, makeRng(seed)).members.length);
+  it('chooses among the families that can field anything, each alike', () => {
+    const tiny = { budget: { firstFloor: 3, perFloor: 0 }, potPerPoint: 14 };
+    // Nothing in BIG fits three points, so every band is SMALL.
+    for (let seed = 1; seed < 30; seed++) expect(band(1, seed, { rules: tiny }).family).toBe('SMALL');
 
-    expect(sizes.size).toBeGreaterThan(1);
+    const families = new Set();
+    for (let seed = 1; seed < 30; seed++) families.add(band(1, seed).family);
+    expect(families).toEqual(new Set(['SMALL', 'BIG']));
+  });
+
+  // @spec ENEMY-BAND-009
+  // @spec ENEMY-BAND-010
+  it('draws only from its family, only what it can afford, until nothing more fits', () => {
+    for (let seed = 1; seed < 60; seed++) {
+      for (const floorNumber of [1, 2, 3, 4]) {
+        const b = band(floorNumber, seed);
+        const budget = encounterBudget(floorNumber, rules);
+        expect(b.members.every((m) => m.family === b.family)).toBe(true);
+        expect(spent(b)).toBeLessThanOrEqual(budget);
+        // Stopped because nothing the family holds fits what is left.
+        const cheapest = Math.min(...Object.values(roster).filter((m) => m.family === b.family).map((m) => m.points));
+        expect(budget - spent(b)).toBeLessThan(cheapest);
+      }
+    }
+  });
+
+  // @spec ENEMY-BAND-009
+  it('varies which members it draws from the seed', () => {
+    const mixes = new Set();
+    for (let seed = 1; seed < 60; seed++) {
+      const b = band(2, seed);
+      if (b.family === 'SMALL') mixes.add(b.members.map((m) => m.id).sort().join());
+    }
+    expect(mixes.size).toBeGreaterThan(1);
+  });
+
+  // @spec ENEMY-BAND-011
+  it('assembles no band when no family has anything the budget affords', () => {
+    const none = { budget: { firstFloor: 0, perFloor: 0 }, potPerPoint: 14 };
+    expect(band(1, 1, { rules: none })).toBeNull();
   });
 
   // @spec ENEMY-BAND-003
-  it('assembles an identical band from an identical seed', () => {
-    const a = assembleBand(BANDS.GOBLIN_WARBAND, makeRng(88));
-    const b = assembleBand(BANDS.GOBLIN_WARBAND, makeRng(88));
-
-    expect(a.members.map((m) => [m.id, m.row])).toEqual(b.members.map((m) => [m.id, m.row]));
+  it('assembles an identical band from an identical seed, floor and roster', () => {
+    expect(band(3, 88)).toEqual(band(3, 88));
   });
 
   // @spec ENEMY-BAND-008
   it('assembles a flat band, its members arranged not at all', () => {
-    const band = assembleBand(
-      { name: 'mixed', members: [{ enemy: 'GOBLIN', min: 2, max: 2 }, { enemy: 'GOBLIN_ARCHER', min: 2, max: 2 }] },
-      makeRng(5),
-    );
-
-    expect(band.members).toHaveLength(4);
-    for (const member of band.members) expect(member.row).toBeUndefined();
+    const b = band(4, 5);
+    expect(b.members.length).toBeGreaterThan(1);
+    for (const m of b.members) expect(m.row).toBeUndefined();
+    // Two of the same enemy are two enemies.
+    expect(new Set(b.members.map((m) => m.instanceId)).size).toBe(b.members.length);
   });
 
   // @spec ENEMY-BAND-005
+  // @spec ENEMY-BAND-010
   it('never exceeds the limit on an enemy group', () => {
-    const swarm = assembleBand(
-      { name: 'horde', members: [{ enemy: 'GOBLIN', min: 30, max: 30 }] },
-      makeRng(1),
-    );
+    const vast = { budget: { firstFloor: 500, perFloor: 0 }, potPerPoint: 14 };
+    const swarm = assembleBand({ floorNumber: 1, rng: makeRng(1), roster: { ONE: roster.ONE }, rules: vast });
 
     expect(swarm.members.length).toBe(MAX_ENEMY_GROUP);
+  });
+
+  it('fields the authored families on the first floor', () => {
+    const families = new Set();
+    for (let seed = 1; seed < 40; seed++) families.add(assembleBand({ floorNumber: 1, rng: makeRng(seed) }).family);
+    expect(families).toEqual(new Set(['GOBLIN', 'UNDEAD']));
   });
 });
 
 describe('awareness', () => {
   const roamerAt = (x, y, over = {}) =>
-    createRoamer({ id: 'r1', floorId: 'f1', x, y, band: assembleBand(BANDS.GOBLIN_WARBAND, makeRng(2)), ...over });
+    createRoamer({ id: 'r1', floorId: 'f1', x, y, band: assembleBand({ floorNumber: 1, rng: makeRng(2) }), ...over });
 
   // @spec ENEMY-AWARE-001
   it('notices the party once it is close enough', () => {
@@ -203,12 +281,22 @@ describe('awareness', () => {
 });
 
 describe('movement', () => {
-  const band = () => assembleBand(BANDS.GOBLIN_WARBAND, makeRng(2));
+  const band = () => assembleBand({ floorNumber: 1, rng: makeRng(2) });
   const roamer = (over = {}) => createRoamer({ id: 'r1', floorId: 'f1', x: 5, y: 8, band: band(), ...over });
 
   // @spec ENEMY-MOVE-001
   it('costs fewer ticks to cross a tile the quicker the enemy', () => {
     expect(crossingCost(16)).toBeLessThan(crossingCost(6));
+  });
+
+  // @spec ENEMY-MOVE-001
+  it('moves a band at the pace of its slowest member', () => {
+    const { GHOUL_STALKER: ghoul, ZOMBIE_LURKER: zombie } = ROSTER;
+    const pack = { family: 'UNDEAD', members: [ghoul, zombie, ghoul] };
+    const mixed = createRoamer({ id: 'r', floorId: 'f1', x: 1, y: 1, band: pack });
+
+    expect(mixed.crossing).toBe(crossingCost(zombie.attributes.DEXTERITY));
+    expect(mixed.crossing).toBeGreaterThan(crossingCost(ghoul.attributes.DEXTERITY));
   });
 
   // @spec ENEMY-MOVE-002
@@ -294,7 +382,7 @@ describe('movement', () => {
 });
 
 describe('contact', () => {
-  const band = () => assembleBand(BANDS.GOBLIN_WARBAND, makeRng(2));
+  const band = () => assembleBand({ floorNumber: 1, rng: makeRng(2) });
 
   // @spec ENEMY-CONTACT-001
   // @spec ENEMY-CONTACT-002
@@ -378,11 +466,15 @@ describe('re-stocking', () => {
   it('answers with bands and where they stand, and with nothing about construction', () => {
     const rooms = [{ x: 1, y: 1, width: 3, height: 3 }, { x: 6, y: 6, width: 3, height: 3 }];
 
-    const occupants = occupantsFor({ floorId: 'f1', rooms, rng: makeRng(4), count: 2 });
+    const occupants = occupantsFor({ floorId: 'f1', floorNumber: 3, rooms, rng: makeRng(4), count: 2 });
 
     expect(occupants).toHaveLength(2);
     for (const occupant of occupants) {
       expect(occupant.band.members.length).toBeGreaterThan(0);
+      // Assembled to the third floor's budget.
+      const spent = occupant.band.members.reduce((sum, m) => sum + m.points, 0);
+      expect(spent).toBeLessThanOrEqual(encounterBudget(3));
+      expect(spent).toBeGreaterThan(encounterBudget(3) - 3);
       expect(typeof occupant.x).toBe('number');
       expect(typeof occupant.y).toBe('number');
       // Nothing here describes the floor itself.

@@ -1,0 +1,35 @@
+{
+  "id": "undead",
+  "odds": {
+    "LEGENDARY": 0.004,
+    "EPIC": 0.015,
+    "RARE": 0.06,
+    "UNCOMMON": 0.2
+  },
+  "gold": {
+    "min": 2,
+    "max": 10
+  },
+  "draws": {
+    "count": 1,
+    "chance": 0.45
+  },
+  "items": [
+    "minor_healing_potion",
+    "dagger",
+    "shortsword",
+    "mace",
+    "leather_jerkin",
+    "healing_potion",
+    "greater_healing_potion",
+    "longsword",
+    "studded_leather",
+    "kite_shield",
+    "warhammer",
+    "scale_mail",
+    "runed_dagger",
+    "elder_staff",
+    "sunforged_mace",
+    "wand"
+  ]
+}

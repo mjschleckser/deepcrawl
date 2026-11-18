@@ -106,7 +106,7 @@ describe('class skills in authored combatants', () => {
 
   // @spec PARTY-DATA-007
   it('rejects an enemy holding any class skill', () => {
-    expect(() => buildEnemy('ogre.json', { id: 'OGRE', name: 'Ogre', maxHitPoints: 20, ranks: { IRONCLAD: 1 } }))
+    expect(() => buildEnemy('ogre.json', { id: 'OGRE', name: 'Ogre', family: 'OGRE', points: 4, maxHitPoints: 20, ranks: { IRONCLAD: 1 } }))
       .toThrow(/ogre\.json.*IRONCLAD/);
   });
 });

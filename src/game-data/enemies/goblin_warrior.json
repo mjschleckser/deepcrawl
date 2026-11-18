@@ -1,7 +1,9 @@
 {
-  "id": "GOBLIN",
-  "name": "Goblin",
+  "id": "GOBLIN_WARRIOR",
+  "name": "Goblin Warrior",
   "role": "MELEE",
+  "family": "GOBLIN",
+  "points": 2,
   "attributes": {
     "MIGHT": 4,
     "CONSTITUTION": 2,
@@ -19,8 +21,7 @@
     "baseDamage": 5
   },
   "armour": 2,
-  "potValue": 28,
   "forbidsEscape": false,
-  "portrait": "goblin.png",
-  "loot": "goblin"
+  "portrait": "goblin_warrior.png",
+  "loot": "goblin_warrior"
 }

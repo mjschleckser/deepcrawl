@@ -1,0 +1,28 @@
+{
+  "id": "GOBLIN_SHAMAN",
+  "name": "Goblin Shaman",
+  "role": "CASTER",
+  "family": "GOBLIN",
+  "points": 3,
+  "attributes": {
+    "MIGHT": 2,
+    "CONSTITUTION": 2,
+    "DEXTERITY": 8,
+    "INTELLECT": 8,
+    "RESOLVE": 6
+  },
+  "ranks": {
+    "EVOCATION": 3,
+    "ALTERATION": 1,
+    "DETECTION": 1
+  },
+  "maxHitPoints": 6,
+  "attack": {
+    "skill": "EVOCATION",
+    "baseDamage": 8
+  },
+  "armour": 0,
+  "forbidsEscape": false,
+  "portrait": "goblin_shaman.png",
+  "loot": "goblin_shaman"
+}

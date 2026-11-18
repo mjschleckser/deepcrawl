@@ -91,12 +91,14 @@ export function damageFor(baseDamage, armour) {
 export function createEnemy({
   id, name, role = EnemyRole.MELEE, attributes = {}, ranks = {},
   maxHitPoints = 10, attack = null, armour = 0, portrait = null,
-  potValue = 10, forbidsEscape = false, loot = null,
+  potValue = 10, forbidsEscape = false, loot = null, family = null, points = 0,
 }) {
   return {
     id,
     name,
     role,
+    family,
+    points,
     attributes: { ...DEFAULT_ATTRIBUTES, ...attributes },
     ranks: { ...ranks },
     maxHitPoints,

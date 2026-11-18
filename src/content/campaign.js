@@ -12,7 +12,7 @@ import {
   setCombatActive,
 } from '../sim/exploration.js';
 import {
-  Attribute, createParty, addCharacter, awardEncounter, partyStepCost,
+  createParty, addCharacter, awardEncounter, partyStepCost,
   restoreParty, serializeParty, addGold, stow,
 } from '../sim/party.js';
 import {
@@ -99,14 +99,10 @@ export function createCampaign({ seed = Date.now() >>> 0, saved = null, testing 
       ? { ...campaign.state.party.tile }
       : null;
 
-    return occupantsFor({ floorId: floor.id, rooms: floor.rooms ?? [], rng: from, count, avoid, idPrefix })
-      .map((occupant) =>
-        createRoamer({
-          ...occupant,
-          dexterity: occupant.band.members[0].attributes[Attribute.DEXTERITY],
-          rng: makeRng(from.int(1, 1e9)),
-        }),
-      );
+    const floorNumber = descriptors.get(floor.id)?.floorNumber ?? 1;
+    return occupantsFor({ floorId: floor.id, floorNumber, rooms: floor.rooms ?? [], rng: from, count, avoid, idPrefix })
+      // A roamer takes its pace from its slowest member.
+      .map((occupant) => createRoamer({ ...occupant, rng: makeRng(from.int(1, 1e9)) }));
   }
 
   // Floors are built lazily and cached by exploration, so a campaign never pays to

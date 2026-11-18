@@ -1,0 +1,26 @@
+{
+  "id": "SKELETON_MAGE",
+  "name": "Skeleton Mage",
+  "role": "CASTER",
+  "family": "UNDEAD",
+  "points": 5,
+  "attributes": {
+    "MIGHT": 4,
+    "CONSTITUTION": 5,
+    "DEXTERITY": 9,
+    "INTELLECT": 12,
+    "RESOLVE": 11
+  },
+  "ranks": {
+    "EVOCATION": 5,
+    "ALTERATION": 2
+  },
+  "maxHitPoints": 8,
+  "attack": {
+    "skill": "EVOCATION",
+    "baseDamage": 12
+  },
+  "armour": 3,
+  "forbidsEscape": false,
+  "loot": "undead"
+}

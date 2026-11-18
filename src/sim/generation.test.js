@@ -9,7 +9,9 @@ import {
   contains,
 } from './floor.js';
 import { makeRng, deriveRng } from './rng.js';
-import { generateFloor, generatePlan, carveCorridor, DEFAULT_ARCHETYPE, ArrivalRule } from './generation.js';
+import {
+  generateFloor, generatePlan, carveCorridor, numberFloors, DEFAULT_ARCHETYPE, ArrivalRule,
+} from './generation.js';
 
 const ARCH = DEFAULT_ARCHETYPE;
 const seeds = (n) => Array.from({ length: n }, (_, i) => 1000 + i * 7919);
@@ -435,7 +437,7 @@ describe('the dungeon plan', () => {
 
   // @spec GEN-PLAN-001
   // @spec GEN-PLAN-003
-  it('names one entrance floor and gives every floor an id, archetype, and label', () => {
+  it('names one entrance floor and gives every floor an id, archetype, number, and label', () => {
     const plan = generatePlan({ seed: 12 });
 
     expect(plan.floors.length).toBeGreaterThan(1);
@@ -443,8 +445,39 @@ describe('the dungeon plan', () => {
     for (const floor of plan.floors) {
       expect(floor.id).toBeTruthy();
       expect(floor.archetype).toBeTruthy();
+      expect(Number.isInteger(floor.floorNumber)).toBe(true);
       expect(floor.depthLabel).toBeTruthy();
     }
+  });
+
+  // @spec GEN-PLAN-011
+  it('numbers floors down the stairs from the entrance, whatever pits skip', () => {
+    let sawPit = false;
+    for (const seed of seeds(15)) {
+      const plan = generatePlan({ seed });
+      const byId = new Map(plan.floors.map((f) => [f.id, f]));
+      expect(byId.get(plan.entrance.floorId).floorNumber).toBe(1);
+      for (const floor of plan.floors) {
+        for (const link of floor.links) {
+          const to = byId.get(link.toFloorId);
+          if (link.via === TileFeature.STAIRS_DOWN) expect(to.floorNumber).toBe(floor.floorNumber + 1);
+          // A pit skips a floor, and the floor it lands on keeps the number its stairs give it.
+          if (link.via === TileFeature.PIT) {
+            sawPit = true;
+            expect(to.floorNumber).toBe(floor.floorNumber + 2);
+          }
+        }
+      }
+    }
+    expect(sawPit).toBe(true);
+  });
+
+  // @spec GEN-PLAN-012
+  it('numbers a plan that names no floor numbers by the same rule', () => {
+    const plan = generatePlan({ seed: 31 });
+    const bare = { ...plan, floors: plan.floors.map(({ floorNumber, ...f }) => f) };
+
+    expect(numberFloors(bare)).toEqual(plan);
   });
 
   // @spec GEN-PLAN-002

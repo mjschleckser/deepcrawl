@@ -8,7 +8,7 @@
 
 import { Attribute, targetWeight } from './party.js';
 import { MAX_ENEMY_GROUP, EnemyRole } from './combat.js';
-import { enemyDefinitions } from '../content/combatants.js';
+import { enemyDefinitions, encounterRules } from '../content/combatants.js';
 import { hasLineOfSight } from './sight.js';
 import { STEP_DELTA, Direction, EdgeKind, contains, getEdge, isEdgeOpen } from './floor.js';
 import { makeRng } from './rng.js';
@@ -16,20 +16,18 @@ import { makeRng } from './rng.js';
 export { EnemyRole };
 
 /**
- * The first floor's inhabitants, read from their own authored files rather than
- * written here: adding a monster is adding a file.
+ * Everything that lives in the dungeon, read from its own authored files rather than
+ * written here: adding a monster is adding a file, and naming a new family in it is
+ * that family begun.
  *
  * @spec ENEMY-ROSTER-004
  * @spec ENEMY-ROSTER-005
+ * @spec ENEMY-ROSTER-013
  */
 export const ROSTER = enemyDefinitions();
 
-export const BANDS = {
-  GOBLIN_WARBAND: {
-    name: 'Goblin Warband',
-    members: [{ enemy: 'GOBLIN', min: 2, max: 4 }],
-  },
-};
+/** The encounter budget and what a point is worth, as authored. */
+export const ENCOUNTER_RULES = encounterRules();
 
 /** How far a roamer notices the party, regardless of light. */
 export const NOTICE_RANGE = 4;
@@ -61,35 +59,79 @@ export function noticeRange() {
 }
 
 /**
- * Build a group from a template: a count drawn for each entry, up to the limit.
+ * What a floor's encounter may spend: the first floor's budget, and a further step for
+ * every floor below it.
+ *
+ * @spec ENEMY-BAND-001
+ */
+export function encounterBudget(floorNumber, rules = ENCOUNTER_RULES) {
+  return rules.budget.firstFloor + rules.budget.perFloor * (Math.max(1, floorNumber) - 1);
+}
+
+/** Each family's members, in a fixed order so a seed always draws the same thing. */
+function familiesOf(roster) {
+  const families = new Map();
+  const byId = Object.values(roster).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const definition of byId) {
+    if (!families.has(definition.family)) families.set(definition.family, []);
+    families.get(definition.family).push(definition);
+  }
+  return new Map([...families].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+/**
+ * Spend a floor's budget on one family: choose a family that can field anything here,
+ * then draw what the remainder still affords until nothing more fits. No family that
+ * can field anything means no band at all.
  *
  * @spec ENEMY-BAND-001
  * @spec ENEMY-BAND-002
  * @spec ENEMY-BAND-003
- * @spec ENEMY-BAND-008
  * @spec ENEMY-BAND-005
- * @spec ENEMY-BAND-006
+ * @spec ENEMY-BAND-008
+ * @spec ENEMY-BAND-009
+ * @spec ENEMY-BAND-010
+ * @spec ENEMY-BAND-011
  * @spec ENEMY-ROSTER-003
  */
-export function assembleBand(template, rng, { limit = MAX_ENEMY_GROUP } = {}) {
-  const members = [];
+export function assembleBand({
+  floorNumber, rng, roster = ROSTER, rules = ENCOUNTER_RULES, limit = MAX_ENEMY_GROUP,
+}) {
+  const budget = encounterBudget(floorNumber, rules);
+  const eligible = [...familiesOf(roster)]
+    .filter(([, members]) => Math.min(...members.map((m) => m.points)) <= budget);
+  if (eligible.length === 0) return null;
 
-  for (const entry of template.members) {
-    const count = rng.int(entry.min, entry.max);
-    for (let i = 0; i < count && members.length < limit; i++) {
-      // A flat band: its members have no arrangement among themselves, only an order
-      // in a list, because a fight has nowhere to stand.
-      const definition = ROSTER[entry.enemy];
-      members.push({ ...definition, instanceId: `${definition.id}-${members.length}` });
-    }
+  const [family, candidates] = rng.pick(eligible);
+  const members = [];
+  let remaining = budget;
+  while (members.length < limit) {
+    const affordable = candidates.filter((m) => m.points <= remaining);
+    if (affordable.length === 0) break;
+    const definition = rng.pick(affordable);
+    remaining -= definition.points;
+    // A flat band: its members have no arrangement among themselves, only an order
+    // in a list, because a fight has nowhere to stand.
+    members.push({ ...definition, instanceId: `${definition.id}-${members.length}` });
   }
-  return { name: template.name, members };
+  return { name: family, family, members };
+}
+
+/**
+ * The Dexterity a band roams at, which is its slowest member's: a band moves as one
+ * thing, so nothing in it outpaces the rest.
+ *
+ * @spec ENEMY-MOVE-001
+ */
+export function bandDexterity(band) {
+  const scores = (band?.members ?? []).map((m) => m.attributes?.[Attribute.DEXTERITY] ?? 10);
+  return scores.length > 0 ? Math.min(...scores) : 10;
 }
 
 /**
  * @spec ENEMY-ROSTER-001
  */
-export function createRoamer({ id, floorId, x, y, band, dexterity = 10, rng = makeRng(1) }) {
+export function createRoamer({ id, floorId, x, y, band, dexterity = bandDexterity(band), rng = makeRng(1) }) {
   return {
     id, floorId, x, y, band, dexterity,
     crossing: crossingCost(dexterity),
@@ -282,7 +324,9 @@ export function selectEnemyTarget(role, candidates, rng) {
  * @spec ENEMY-STOCK-002
  * @spec ENEMY-CONTACT-006
  */
-export function occupantsFor({ floorId, rooms, rng, count, avoid = null, idPrefix = `${floorId}-roamer-` }) {
+export function occupantsFor({
+  floorId, floorNumber = 1, rooms, rng, count, avoid = null, idPrefix = `${floorId}-roamer-`,
+}) {
   const occupants = [];
   for (let i = 0; i < count && rooms.length > 0; i++) {
     let tile = null;
@@ -298,12 +342,10 @@ export function occupantsFor({ floorId, rooms, rng, count, avoid = null, idPrefi
     }
     if (!tile) continue;
 
-    occupants.push({
-      id: `${idPrefix}${i}`,
-      floorId,
-      ...tile,
-      band: assembleBand(BANDS.GOBLIN_WARBAND, rng),
-    });
+    // Assembled to this floor's own budget, whether it is a first stocking or a later one.
+    const band = assembleBand({ floorNumber, rng });
+    if (!band) continue;
+    occupants.push({ id: `${idPrefix}${i}`, floorId, ...tile, band });
   }
   return occupants;
 }

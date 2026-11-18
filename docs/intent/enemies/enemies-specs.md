@@ -2,32 +2,36 @@
 
 Specs for the enemies segment. Design: `enemies-design.md`.
 
-Every stat on the roster, every band's count range, notice range, and how long
-awareness takes to decay are content data. These specs fix the rules those numbers
-are fed into.
+Every stat and points rating on the roster, the encounter budget and how it grows, the
+pot rate, notice range, and how long awareness takes to decay are content data. These
+specs fix the rules those numbers are fed into.
 
 ## The roster
 
-- [x] **ENEMY-ROSTER-001**: The system shall define each enemy with an id, a name, a role, the five attributes, skill ranks, maximum hit points, an attack, a pot value, and whether it forbids escape.
+- [x] **ENEMY-ROSTER-001**: The system shall define each enemy with an id, a name, a role, a family, a points rating, the five attributes, skill ranks, maximum hit points, an attack, an armour, and whether it forbids escape.
 - [x] **ENEMY-ROSTER-002**: The system shall give every enemy exactly one role from: melee, ranged, or caster.
 - [x] **ENEMY-ROSTER-003**: The system shall give an enemy every field a character has except a class, and shall read the same fields from both wherever a combatant is used.
 - [x] **ENEMY-ROSTER-009**: The system shall give an enemy no class, and shall take its maximum hit points as authored rather than deriving them from a class.
 - [x] **ENEMY-ROSTER-011**: When an enemy's hit points reach zero, the system shall set its condition to `DEAD` rather than to `UNCONSCIOUS`.
 - [x] **ENEMY-ROSTER-010**: The system shall report an enemy's total level as the sum of its skill ranks, by the same summation it uses for a character.
-- [x] **ENEMY-ROSTER-004**: The system shall hold the goblin, the goblin archer, and the goblin mage in the first floor's roster, as a melee enemy, a ranged enemy, and a caster respectively.
+- [x] **ENEMY-ROSTER-004**: The system shall hold in the goblin family the Goblin Scout, the Goblin Warrior, and the Goblin Shaman, as a ranged enemy, a melee enemy, and a caster respectively, each dropping from a table of its own.
+- [x] **ENEMY-ROSTER-013**: The system shall hold in the undead family the Zombie Lurker, the Skeleton Warrior, the Skeleton Archer, the Ghoul Stalker, and the Skeleton Mage, as melee, melee, ranged, melee, and caster enemies respectively, each dropping from the undead table.
 - [x] **ENEMY-ROSTER-005**: The system shall read every enemy from its own authored file, and shall hold no behaviour particular to any named enemy.
 - [x] **ENEMY-ROSTER-007**: The system shall give every enemy an authored armour, reducing what every blow against it is worth.
-- [ ] **ENEMY-ROSTER-008**: The system shall set an ordinary enemy's pot value at about twenty-four for each floor tier of its depth, and a dangerous one's at up to twice that.
+- [x] **ENEMY-ROSTER-008**: The system shall derive an enemy's pot value as its points times the pot rate in content data.
+- [x] **ENEMY-ROSTER-014**: If an enemy's file states no family, a points rating that is not a whole number above zero, or a pot value of its own, then the system shall refuse it and name the file and the field.
 - [x] **ENEMY-ROSTER-012**: The system shall carry on every roster entry the loot table it drops from when defeated, or none.
 
-## Bands
+## Encounters
 
-- [x] **ENEMY-BAND-001**: The system shall define a band as a named template naming each enemy it contains and a range of how many.
-- [x] **ENEMY-BAND-002**: When a band is assembled, the system shall draw each member count from within its range using the seed it was given.
-- [x] **ENEMY-BAND-003**: The system shall assemble an identical band from an identical seed and template.
+- [x] **ENEMY-BAND-001**: When a band is assembled for a floor, the system shall give it a points budget of the first-floor budget plus the per-floor increase for each floor below the first, both read from content data.
+- [x] **ENEMY-BAND-002**: When a band is assembled, the system shall choose its family from the seed, each family alike, from those whose cheapest member costs no more than the budget.
+- [x] **ENEMY-BAND-009**: When a band is assembled, the system shall draw each member from the chosen family alone, from the seed, each alike, from those members whose points the remaining budget affords, and shall subtract the points of each member drawn.
+- [x] **ENEMY-BAND-010**: When no member of the chosen family is affordable from the remaining budget, or the band has reached the combat segment's limit on an enemy group, the system shall stop drawing.
+- [x] **ENEMY-BAND-011**: If no family has a member the budget affords, then the system shall assemble no band.
+- [x] **ENEMY-BAND-003**: The system shall assemble an identical band from an identical seed, floor number, and roster.
 - [x] **ENEMY-BAND-008**: The system shall assemble a band as a flat group, giving its members no position among themselves.
 - [x] **ENEMY-BAND-005**: The system shall not assemble a band larger than the combat segment's limit on an enemy group.
-- [x] **ENEMY-BAND-006**: The system shall hold a goblin warband of two to four goblins in the first floor's bands.
 
 ## Awareness
 
@@ -40,7 +44,7 @@ are fed into.
 
 ## Movement
 
-- [x] **ENEMY-MOVE-001**: The system shall give every roamer a cost in ticks to cross one tile, derived from its Dexterity.
+- [x] **ENEMY-MOVE-001**: The system shall give every roamer a cost in ticks to cross one tile, derived from the Dexterity of its slowest member.
 - [x] **ENEMY-MOVE-002**: When the party takes a step, the system shall give each roamer on that floor the ticks the step consumed to spend against its own crossing cost.
 - [x] **ENEMY-MOVE-003**: The system shall carry a roamer's unspent ticks forward to the next step rather than discarding them.
 - [x] **ENEMY-MOVE-004**: When a roamer has accumulated at least its crossing cost, the system shall move it one tile and deduct that cost, repeating while it can still afford to move.
@@ -64,11 +68,12 @@ are fed into.
 
 ## Re-stocking
 
-- [x] **ENEMY-STOCK-001**: When generation asks for a floor's occupants, the system shall return bands and the tiles they stand on.
+- [x] **ENEMY-STOCK-001**: When generation asks for a floor's occupants, the system shall return bands assembled to that floor's budget and the tiles they stand on.
 - [x] **ENEMY-STOCK-002**: The system shall return no change to any floor's edges or tile features when asked for occupants.
 
 ## Deferred
 
 - [D] **ENEMY-FIGHT-004**: The system shall resolve the abilities an enemy's roster entry gives it.
-- [D] **ENEMY-BAND-007**: The system shall assemble a band to a difficulty budget rather than from a named template.
+- [D] **ENEMY-BAND-012**: The system shall vary how much of its floor's budget an encounter spends.
+- [D] **ENEMY-BAND-013**: The system shall weight the choice of family by the floor's number.
 - [D] **ENEMY-ROSTER-006**: The system shall vary notice range per enemy rather than using one range for all.

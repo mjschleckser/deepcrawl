@@ -4,17 +4,16 @@ import {
 } from '../sim/party.js';
 import { EnemyRole } from '../sim/combat.js';
 import {
-  buildPlayer, buildEnemy, startingCharacters, enemyDefinitions,
+  buildPlayer, buildEnemy, startingCharacters, enemyDefinitions, encounterRules,
 } from './combatants.js';
 
 const goblinFile = {
-  id: 'GOBLIN', name: 'Goblin', role: 'MELEE',
+  id: 'GOBLIN', name: 'Goblin', role: 'MELEE', family: 'GOBLIN', points: 2,
   attributes: { DEXTERITY: 11 },
   ranks: { BLADE: 2, DETECTION: 1 },
   maxHitPoints: 9,
   attack: { skill: 'BLADE', baseDamage: 5 },
   armour: 2,
-  potValue: 14,
 };
 
 const playerFile = {
@@ -49,7 +48,7 @@ describe('reading an authored combatant', () => {
 
   // @spec PARTY-DATA-006
   it('fills in what a file left out', () => {
-    const plain = buildEnemy('plain.json', { id: 'x', name: 'X', maxHitPoints: 5 });
+    const plain = buildEnemy('plain.json', { id: 'x', name: 'X', family: 'X', points: 1, maxHitPoints: 5 });
 
     expect(Object.keys(plain.attributes)).toHaveLength(5);
     expect(plain.attributes[Attribute.MIGHT]).toBe(10);
@@ -63,8 +62,8 @@ describe('reading an authored combatant', () => {
 
   // @spec PARTY-DATA-005
   it('refuses a file missing what every combatant needs', () => {
-    expect(() => buildEnemy('nameless.json', { id: 'x', maxHitPoints: 4 })).toThrow(/nameless\.json: no name/);
-    expect(() => buildEnemy('frail.json', { id: 'x', name: 'X' })).toThrow(/no maxHitPoints/);
+    expect(() => buildEnemy('nameless.json', { ...goblinFile, name: undefined })).toThrow(/nameless\.json: no name/);
+    expect(() => buildEnemy('frail.json', { ...goblinFile, maxHitPoints: undefined })).toThrow(/no maxHitPoints/);
   });
 
   // @spec PARTY-DATA-004
@@ -80,11 +79,41 @@ describe('reading an authored combatant', () => {
   });
 });
 
+describe('what an enemy is worth', () => {
+  // @spec ENEMY-ROSTER-001
+  // @spec ENEMY-ROSTER-008
+  it('reads its family and points, and derives its pot from its points', () => {
+    const goblin = buildEnemy('goblin.json', goblinFile);
+
+    expect(goblin.family).toBe('GOBLIN');
+    expect(goblin.points).toBe(2);
+    expect(goblin.potValue).toBe(2 * encounterRules().potPerPoint);
+    expect(buildEnemy('big.json', { ...goblinFile, points: 5 }).potValue).toBe(5 * encounterRules().potPerPoint);
+  });
+
+  // @spec ENEMY-ROSTER-014
+  it('refuses a file with no family, bad points, or a pot of its own, and says which', () => {
+    expect(() => buildEnemy('stray.json', { ...goblinFile, family: undefined }))
+      .toThrow(/stray\.json: no family/);
+    for (const points of [undefined, 0, -1, 1.5, '2']) {
+      expect(() => buildEnemy('points.json', { ...goblinFile, points }))
+        .toThrow(/points\.json: points/);
+    }
+    expect(() => buildEnemy('pot.json', { ...goblinFile, potValue: 14 }))
+      .toThrow(/pot\.json: potValue/);
+  });
+
+  // @spec ENEMY-BAND-001
+  it('reads the encounter rules from their own file', () => {
+    expect(encounterRules()).toEqual({ budget: { firstFloor: 6, perFloor: 2 }, potPerPoint: 14 });
+  });
+});
+
 describe('the loot an enemy carries', () => {
   // @spec ENEMY-ROSTER-012
   it('reads the table an enemy drops from, or none', () => {
     expect(buildEnemy('goblin.json', goblinFile).loot).toBeNull();
-    expect(buildEnemy('goblin.json', { ...goblinFile, loot: 'goblin' }).loot).toBe('goblin');
+    expect(buildEnemy('goblin.json', { ...goblinFile, loot: 'goblin_warrior' }).loot).toBe('goblin_warrior');
   });
 
   // @spec LOOT-DATA-002
@@ -94,13 +123,15 @@ describe('the loot an enemy carries', () => {
   });
 
   // @spec ENEMY-ROSTER-012
-  it('gives the goblin the goblin table, and the archer and the mage tables of their own', () => {
+  it('gives each goblin a table of its own, and every undead the undead table', () => {
     const roster = enemyDefinitions();
-    expect(roster.GOBLIN.loot).toBe('goblin');
+    expect(roster.GOBLIN_WARRIOR.loot).toBe('goblin_warrior');
     // @spec LOOT-DATA-006
-    expect(roster.GOBLIN_ARCHER.loot).toBe('goblin_archer');
+    expect(roster.GOBLIN_SCOUT.loot).toBe('goblin_scout');
     // @spec LOOT-DATA-004
-    expect(roster.GOBLIN_MAGE.loot).toBe('goblin_mage');
+    expect(roster.GOBLIN_SHAMAN.loot).toBe('goblin_shaman');
+    // @spec LOOT-DATA-007
+    for (const enemy of Object.values(roster).filter((e) => e.family === 'UNDEAD')) expect(enemy.loot).toBe('undead');
   });
 });
 
@@ -123,7 +154,10 @@ describe('the authored roster', () => {
   it('reads every enemy from its own file', () => {
     const enemies = enemyDefinitions();
 
-    expect(Object.keys(enemies).sort()).toEqual(['GOBLIN', 'GOBLIN_ARCHER', 'GOBLIN_MAGE']);
-    expect(enemies.GOBLIN_MAGE.role).toBe(EnemyRole.CASTER);
+    expect(Object.keys(enemies).sort()).toEqual([
+      'GHOUL_STALKER', 'GOBLIN_SCOUT', 'GOBLIN_SHAMAN', 'GOBLIN_WARRIOR',
+      'SKELETON_ARCHER', 'SKELETON_MAGE', 'SKELETON_WARRIOR', 'ZOMBIE_LURKER',
+    ]);
+    expect(enemies.GOBLIN_SHAMAN.role).toBe(EnemyRole.CASTER);
   });
 });

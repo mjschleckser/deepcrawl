@@ -1,0 +1,26 @@
+{
+  "id": "SKELETON_WARRIOR",
+  "name": "Skeleton Warrior",
+  "role": "MELEE",
+  "family": "UNDEAD",
+  "points": 4,
+  "attributes": {
+    "MIGHT": 7,
+    "CONSTITUTION": 6,
+    "DEXTERITY": 8,
+    "INTELLECT": 2,
+    "RESOLVE": 8
+  },
+  "ranks": {
+    "BLADE": 3,
+    "DETECTION": 1
+  },
+  "maxHitPoints": 12,
+  "attack": {
+    "skill": "BLADE",
+    "baseDamage": 7
+  },
+  "armour": 6,
+  "forbidsEscape": false,
+  "loot": "undead"
+}

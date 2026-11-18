@@ -6,7 +6,7 @@
  */
 
 import { createCampaign } from './campaign.js';
-import { ArrivalRule, DEFAULT_ARCHETYPE } from '../sim/generation.js';
+import { ArrivalRule, DEFAULT_ARCHETYPE, numberFloors } from '../sim/generation.js';
 import { TileFeature } from '../sim/floor.js';
 import { enemyDefinitions } from './combatants.js';
 import { itemById } from './items.js';
@@ -14,7 +14,7 @@ import { itemById } from './items.js';
 export const SAVE_KEY = 'deepcrawl.save';
 
 /** The schema a save is written in. Raise it, and add a migration, when the shape changes. */
-export const SAVE_FORMAT = 5;
+export const SAVE_FORMAT = 6;
 
 /** Where testing mode is remembered, apart from the save. */
 export const TESTING_KEY = 'deepcrawl.testing';
@@ -97,15 +97,30 @@ function addPack(save) {
   return { ...save, party: { ...save.party, pack: save.party.pack ?? [] } };
 }
 
+/** Roster identifiers that have been renamed, by what they were called before. */
+const RENAMED_ENEMIES = {
+  GOBLIN: 'GOBLIN_WARRIOR',
+  GOBLIN_ARCHER: 'GOBLIN_SCOUT',
+  GOBLIN_MAGE: 'GOBLIN_SHAMAN',
+};
+
+/** Loot tables that have been renamed, by what they were called before. */
+const RENAMED_TABLES = {
+  goblin: 'goblin_warrior',
+  goblin_archer: 'goblin_scout',
+  goblin_mage: 'goblin_shaman',
+};
+
 /**
  * The roster entry an enemy was placed from. A roamer's member keeps the entry's own
  * identifier; an enemy in a fight carries the member's, which is the entry's with its
- * place in the band after it.
+ * place in the band after it. An identifier since renamed finds its entry by the new one.
+ *
+ * @spec SAVE-READ-012
  */
 function rosterEntryFor(enemy, roster) {
-  if (roster[enemy.id]) return roster[enemy.id];
-  const base = String(enemy.id).replace(/-\d+$/, '');
-  return roster[base] ?? null;
+  const base = roster[enemy.id] ? enemy.id : String(enemy.id).replace(/-\d+$/, '');
+  return roster[base] ?? roster[RENAMED_ENEMIES[base]] ?? null;
 }
 
 /**
@@ -213,8 +228,34 @@ function retireToHit(save) {
   };
 }
 
+/**
+ * Version 5 numbered no floors, and knew the goblins and their tables by older names.
+ * Each floor is numbered down the stairs from the entrance, as a new plan is, and every
+ * enemy already placed names its table by the name it has now.
+ *
+ * @spec GEN-PLAN-012
+ * @spec SAVE-READ-012
+ */
+function numberFloorsAndRename(save) {
+  const renamed = (enemy) => (enemy?.loot && RENAMED_TABLES[enemy.loot]
+    ? { ...enemy, loot: RENAMED_TABLES[enemy.loot] }
+    : enemy);
+  const band = (b) => (b ? { ...b, members: (b.members ?? []).map(renamed) } : b);
+  const { exploration, encounter } = save;
+
+  return {
+    ...save,
+    plan: save.plan ? numberFloors(save.plan) : save.plan,
+    exploration: {
+      ...exploration,
+      roamers: (exploration.roamers ?? []).map((roamer) => ({ ...roamer, band: band(roamer.band) })),
+    },
+    encounter: encounter ? { ...encounter, enemies: band(encounter.enemies) } : encounter,
+  };
+}
+
 /** Each step takes a save from the version it is keyed by to the next. */
-const MIGRATIONS = { 1: addWaysBack, 2: addPack, 3: addLoot, 4: retireToHit };
+const MIGRATIONS = { 1: addWaysBack, 2: addPack, 3: addLoot, 4: retireToHit, 5: numberFloorsAndRename };
 
 /** @spec SAVE-READ-005 */
 export function migrate(save, migrations = MIGRATIONS, current = SAVE_FORMAT) {

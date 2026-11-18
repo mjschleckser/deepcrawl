@@ -20,6 +20,8 @@ import { Slot } from '../sim/items.js';
 import { itemById } from './items.js';
 import { lootTables } from './loot.js';
 
+import ENCOUNTER_RULES from '../game-data/encounters.json';
+
 const PLAYER_FILES = import.meta.glob('../game-data/players/*.json', { eager: true, import: 'default' });
 const ENEMY_FILES = import.meta.glob('../game-data/enemies/*.json', { eager: true, import: 'default' });
 const PORTRAITS = import.meta.glob('../game-data/portraits/*.png', {
@@ -113,15 +115,38 @@ export function buildPlayer(file, data) {
 }
 
 /**
+ * How encounters are assembled and what an enemy's points are worth: the budget on the
+ * first floor, how much it grows by each floor below, and the pot each point pays.
+ *
+ * @spec ENEMY-BAND-001
+ * @spec ENEMY-ROSTER-008
+ */
+export function encounterRules() {
+  return {
+    budget: { ...ENCOUNTER_RULES.budget },
+    potPerPoint: ENCOUNTER_RULES.potPerPoint,
+  };
+}
+
+/**
  * An authored enemy: a character in every field but a class, which it has none of.
  *
  * @spec PARTY-DATA-003
+ * @spec ENEMY-ROSTER-001
  * @spec ENEMY-ROSTER-009
+ * @spec ENEMY-ROSTER-014
  */
 export function buildEnemy(file, data) {
   // An enemy holds no class to derive a body from, so its file must say.
   // @spec PARTY-DATA-005
   if (data?.maxHitPoints === undefined) throw new Error(`${file}: no maxHitPoints`);
+  if (typeof data.family !== 'string' || data.family === '') throw new Error(`${file}: no family`);
+  if (!Number.isInteger(data.points) || data.points < 1) {
+    throw new Error(`${file}: points ${JSON.stringify(data.points)} is not a whole number above zero`);
+  }
+  // What an enemy is worth follows from its points; a file stating it as well could
+  // disagree with them.
+  if (data.potValue !== undefined) throw new Error(`${file}: potValue is derived from points, not authored`);
   const common = commonFields(file, data);
   rejectClassSkills(file, common.ranks, null);
 
@@ -130,7 +155,10 @@ export function buildEnemy(file, data) {
     // Exactly one role, and one the roster knows.
     // @spec ENEMY-ROSTER-002
     role: oneOf(file, 'role', data.role ?? EnemyRole.MELEE, EnemyRole),
-    potValue: data.potValue ?? 10,
+    family: data.family,
+    points: data.points,
+    // @spec ENEMY-ROSTER-008
+    potValue: data.points * ENCOUNTER_RULES.potPerPoint,
     forbidsEscape: data.forbidsEscape ?? false,
     loot: lootTableName(file, data.loot),
   });

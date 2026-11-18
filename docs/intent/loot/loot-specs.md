@@ -16,9 +16,10 @@ where finds come from.
 - [x] **LOOT-DATA-001**: When an authored loot table names an item that does not exist, gives odds or a draw chance outside 0 to 1, gives a gold range or draw count below zero or a gold range whose minimum exceeds its maximum, or holds no common item, the system shall reject that file by name and the value it could not read.
 - [x] **LOOT-DATA-002**: When an enemy roster entry or an archetype names a loot table that does not exist, the system shall reject that file by name and the table it named.
 - [x] **LOOT-DATA-003**: The system shall hold every archetype's chest table richer than the table of every enemy that can be placed on a floor of that archetype: odds no lower in every tier above common and higher in at least one, at least as many draws at no lower chance, and a gold range no lower at either end.
-- [x] **LOOT-DATA-004**: The system shall hold the tome of Fire Bolt, authored at rare, in the chest table and in the goblin mage's table, and shall give the goblin mage a table of its own.
-- [x] **LOOT-DATA-005**: The system shall hold the Wand in the goblin, goblin mage and chest tables.
-- [x] **LOOT-DATA-006**: The system shall hold Rations, Smoked Sausage, Honeycomb and Dragonpepper in the chest table; Rations and Goblin Haunches in the goblin, goblin archer and goblin mage tables; Spit-roast Rat in the goblin archer's table, which is its own; and Glowcaps and Mage's Spice Pouches in the goblin mage's table.
+- [x] **LOOT-DATA-004**: The system shall hold the tome of Fire Bolt, authored at rare, in the chest table and in the goblin shaman's table, and shall give the goblin shaman a table of its own.
+- [x] **LOOT-DATA-005**: The system shall hold the Wand in the goblin warrior, goblin shaman and chest tables.
+- [x] **LOOT-DATA-007**: The system shall hold an undead table, shared by every undead enemy, that holds no food.
+- [x] **LOOT-DATA-006**: The system shall hold Rations, Smoked Sausage, Honeycomb and Dragonpepper in the chest table; Rations and Goblin Haunches in the goblin warrior, goblin scout and goblin shaman tables; Spit-roast Rat in the goblin scout's table, which is its own; and Glowcaps and Mage's Spice Pouches in the goblin shaman's table.
 
 ## Rolling a find
 

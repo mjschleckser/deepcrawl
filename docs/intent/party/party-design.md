@@ -209,9 +209,9 @@ experience to go from rank r to rank r + 1 = 300 × r
 | 5 → 6 | 1,500 | 4,500 |
 | 9 → 10 | 2,700 | 13,500 |
 
-A rising cost is what makes farming decay on its own. A floor-one warband is worth
-about 84 to the pot, which reaches a fighter's Blade whole when Blade is all they used —
-some seven warbands for rank 2 → 3, and thirty-two for rank 9 → 10. The
+A rising cost is what makes farming decay on its own. A full floor-one encounter is
+worth about 84 to the pot, which reaches a fighter's Blade whole when Blade is all they used —
+some seven such fights for rank 2 → 3, and thirty-two for rank 9 → 10. The
 same rank against floor-appropriate enemies costs seven or eight fights at any point in
 the campaign, because the pot grows with the floor while the cost grows with the rank.
 Early floors therefore stay *available* to a party that is underlevelled or rebuilding
@@ -549,11 +549,10 @@ show what it cost.
 
 1. **Ability definitions.** Ranks unlock abilities, and what an ability *does* is combat's to resolve — but no ability is authored. The unlock mechanism is designed; the abilities are not.
 2. **Class skill tuning.** The four class skills' formulas are first numbers, untuned against play.
-3. **Enemy pot values.** What an enemy is worth belongs with enemies, which authors it per roster entry. Only the first floor's roster is written.
-4. **Character creation.** How attributes are set at the start — rolled, allocated, or fixed by class — is unspecified.
-5. **The pot ceiling.** That the pot stops growing past a handful of distinct skills is settled; where the ceiling sits is content data and untuned.
-6. **Trainers and towns.** Buying attributes needs a place to happen; no town segment exists.
-7. **Carrying the dead.** A dead character is carried, but whether that costs the party anything — weight, speed, morale — is unaddressed.
+3. **Character creation.** How attributes are set at the start — rolled, allocated, or fixed by class — is unspecified.
+4. **The pot ceiling.** That the pot stops growing past a handful of distinct skills is settled; where the ceiling sits is content data and untuned.
+5. **Trainers and towns.** Buying attributes needs a place to happen; no town segment exists.
+6. **Carrying the dead.** A dead character is carried, but whether that costs the party anything — weight, speed, morale — is unaddressed.
 
 ## References
 

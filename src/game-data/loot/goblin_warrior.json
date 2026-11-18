@@ -1,5 +1,5 @@
 {
-  "id": "goblin_mage",
+  "id": "goblin_warrior",
   "odds": {
     "LEGENDARY": 0.002,
     "EPIC": 0.01,
@@ -30,11 +30,8 @@
     "runed_dagger",
     "elder_staff",
     "sunforged_mace",
-    "tome_of_fire_bolt",
     "wand",
     "ration",
-    "goblin_haunch",
-    "glowcap",
-    "mages_spice_pouch"
+    "goblin_haunch"
   ]
 }

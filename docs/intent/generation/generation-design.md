@@ -38,6 +38,7 @@ dungeon should not mean changing the generator.
 | Floor layout | walls, doors, room shapes | nothing — frozen after creation |
 | Connectors | where stairs and pits sit, and what they point at | exploration decides what taking one does |
 | Chests | where they are laid, once, and which table they roll on | loot decides what a chest holds; exploration records whether it was opened |
+| Floor number | each floor's place on the stairway down, which the plan fixes | the enemies segment decides what a floor's number buys |
 | Room contents | what refills a room, and when it is worth refilling | the enemies segment owns the bands it answers with, and everything they do once placed |
 
 ## Determinism
@@ -155,8 +156,16 @@ needed hand-placed detail to produce a good floor would have failed at its job.
 
 Floors form a graph, so something has to decide the graph before any floor is built.
 The plan is generated first: a set of floor descriptors, each with an id, an archetype,
-a depth label, the ids of the floors its connectors lead to, and the floor its stairs up
-lead back to. The entrance has no floor above it, so its stairs up name no destination.
+a floor number and the depth label shown for it, the ids of the floors its connectors
+lead to, and the floor its stairs up lead back to. The entrance has no floor above it,
+so its stairs up name no destination.
+
+**A floor's number is its place on the stairway down from the entrance**: the entrance
+is one, the floor its stairs down reach is two, and so on. A pit that skips a floor is
+a shortcut and changes no floor's number, because the number says how deep a floor
+sits, not how the party happened to arrive. It is what the dungeon's difficulty grows
+with, and it is fixed in the plan, so it is known before a floor is built and survives
+in the save with the rest of the plan.
 
 The plan is generated from the campaign seed and is small enough to hold entirely.
 Floors themselves are built lazily — a floor is generated the first time the party
@@ -232,6 +241,7 @@ than it began with.
 | Lazy floors | Requested through a provider exploration is handed | Exploration calling generation; generating every floor up front | Exploration already takes its neighbours as injected hooks. A provider keeps the boundary intact and leaves the generated floor cached and saved thereafter. |
 | Floor building | Lazily, the first time the party would arrive | Building every floor when the campaign starts | A campaign should not pay to build levels nobody visits, and the plan already guarantees the connector's destination exists. |
 | Plan versus floors | The graph is fixed first, floors filled in later | Deciding each floor's exits as it is generated | Deciding exits during generation means a connector can point at a floor whose archetype is not yet chosen, or at nothing at all. |
+| Floor number | Place on the stairway down from the entrance, fixed in the plan | Counting the shortest route from the entrance, pits included; reading it from the depth label | A pit is a shortcut past a floor, not a reason for the floor below to be easier. The label is for display, and a number parsed out of display text breaks the first time the label is reworded. |
 | Re-stocking seed | The floor seed combined with a re-stocking counter | Re-running generation; drawing fresh randomness each time | Re-running generation would rewrite the layout the party has mapped. A counter keeps each re-stocking reproducible while stopping a floor converging on one arrangement. |
 
 ## Open Questions & Future Decisions
@@ -251,13 +261,14 @@ than it began with.
 11. ✅ **Connectors carry an arrival rule**, resolved against the destination once it exists.
 12. ✅ **Every floor holds an upward staircase**, so a descent is always retraceable.
 13. ✅ **Chests are laid last**, from a derived generator, numbered by when they were laid; generation never rolls their contents.
+14. ✅ **A floor's number is its place on the stairway down**, fixed in the plan; a pit changes no floor's number.
 
 ### Deferred
 
 1. **Themed floors.** Archetypes currently bound quantities, not character — no crypts that differ from caverns in anything but numbers.
 2. **Set pieces.** A hand-authored room dropped into a generated floor — a boss chamber, a vault — has no mechanism.
-3. **Re-stocking density.** A floor refills toward the three warbands it was stocked with. How many a floor is worth, and how that scales with its tier, is untuned.
-4. **Archetype progression.** Nothing decides which archetype a floor at a given depth should use, or how a campaign escalates. Different loot on different floors waits on this, since a floor's chest table is its archetype's.
+3. **Re-stocking density.** A floor refills toward the three warbands it was stocked with. How many a floor is worth is untuned; what each warband is made of follows the floor's number.
+4. **Archetype progression.** Nothing decides which archetype a floor of a given number should use, or how a campaign escalates. Different loot on different floors waits on this, since a floor's chest table is its archetype's.
 5. **Floor size versus drawn depth.** A long straight corridor beyond the maximum drawn depth is invisible past its limit; whether archetypes should avoid sightlines that long is untested.
 6. **Traps and secret doors.** Neither is laid. Returning them would need a reason to look for them (a search action and the skill behind it) and a rule that a secret never seals a region, as locks already have.
 

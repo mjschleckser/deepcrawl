@@ -206,7 +206,7 @@ value it could not read, as an item file is.
 
 1. **Higher-rank slots.** Only rank-1 spells exist, so only rank-1 slots are defined. How many a character holds at higher ranks waits on spells to spend them on.
 2. **Restoration.** Waking the unconscious, and the revival chain the party describes, is a spell not yet written.
-3. **Enemy casters.** The goblin mage is a caster in role only. An enemy casting draws on the same spells and the same rules, once enemy behaviour can choose to.
+3. **Enemy casters.** The Goblin Shaman and the Skeleton Mage are casters in role only. An enemy casting draws on the same spells and the same rules, once enemy behaviour can choose to.
 4. **Spells over time and areas.** Every spell has one target and acts once. A spell that hits a whole side, or lasts several turns, waits on status effects.
 5. **Alteration.** The school has ranks and no spell.
 

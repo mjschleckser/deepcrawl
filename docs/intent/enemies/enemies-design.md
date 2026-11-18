@@ -8,13 +8,13 @@ prefix: ENEMY
 ## Context and Design Philosophy
 
 Enemies are what the dungeon is made dangerous with. This segment owns what they are,
-how they gather into groups, and how they move around a floor before anyone fights
+how they gather into encounters, and how they move around a floor before anyone fights
 them.
 
 Two principles shape the design.
 
 **A roster is content, not code.** An enemy is a row in a table: some numbers, a role,
-and what it is worth. Adding a goblin shaman is authoring. Nothing in the machinery
+a family, and how much trouble it is. Adding a goblin shaman is authoring. Nothing in the machinery
 knows what a goblin is, which is what lets the dungeon grow without the systems moving.
 
 **Enemies fight by the rules the party fights by.** They fill a readiness bar, act
@@ -26,8 +26,8 @@ design is built on.
 
 | | Owned by enemies | Owned elsewhere |
 |---|---|---|
-| Roster | which combatants exist, their role, what each is worth, and which loot table each carries | the shape of a combatant, which the party segment defines; what a table yields, which loot decides |
-| Bands | which enemies gather, and how many | generation decides where a band goes |
+| Roster | which combatants exist, their role and family, their points and what each is worth, and which loot table each carries | the shape of a combatant, which the party segment defines; what a table yields, which loot decides |
+| Encounters | which enemies gather, and how many, to a floor's budget | generation decides where a band goes, and gives each floor its number |
 | Roaming | where a roamer stands, and how it moves on a floor | exploration owns the tick that moves it |
 | Awareness | whether a roamer knows where the party is, and so whether it gives chase | nothing outside this segment reads it |
 | Behaviour in a fight | choosing a legal target | combat resolves the attack |
@@ -51,9 +51,11 @@ status — can be given to a monster without new machinery.
 | `attributes` | the same five a character has |
 | `ranks` | skill ranks, which are also what its total level is summed from |
 | `maxHitPoints` | authored rather than derived from a class |
+| `family` | the kind of thing it is — goblin, undead — which is what an encounter is drawn from |
+| `points` | how much trouble it is, which is what an encounter's budget is spent in |
 | `attack` | its natural weapon: the skill it trains and its base damage |
 | `armour` | what every blow against it is reduced by |
-| `potValue` | what defeating it is worth in skill experience |
+| `potValue` | what defeating it is worth in skill experience, derived from its points and never authored |
 | `forbidsEscape` | whether a party can flee from it |
 | `loot` | the loot table it drops from when defeated, or nothing for an enemy that carries nothing |
 
@@ -72,6 +74,11 @@ Role says what an enemy fights with, and nothing about where it stands — there
 nowhere to stand. It is what a later behaviour, an ability set, or a portrait reads to
 tell a swordsman from a caster.
 
+**Every enemy's name is its family and a role noun**: Goblin Warrior, Skeleton Archer,
+Zombie Lurker. A bare "Skeleton" says what it is and not what it does, and the role
+noun is what lets a player reading the fight's columns pick a target without opening
+anything. This is an authoring rule, not something the machinery checks.
+
 ### Where a roster lives
 
 Every enemy is **one file of its own**, authored as JSON under `src/game-data/enemies`,
@@ -83,55 +90,107 @@ JSON rather than a module: content that cannot contain logic cannot quietly beco
 logic. The cost is that a data file names its enums as plain strings, which the loader
 checks when it reads them — a check worth having on hand-edited content anyway.
 
-### The goblins
+### Families
 
-The first floor's inhabitants, and the shape every later roster follows.
+A family is a kind of thing that lives in the dungeon together: goblins, the undead.
+An encounter is always one family, so a fight has a character of its own — a goblin
+warband is numbers and a shaman to find among them, the undead are armour and patience
+— and the family is named on every enemy rather than declared anywhere else: an enemy
+file naming a new family is that family begun.
 
-| Enemy | Role | Notes |
-|---|---|---|
-| **Goblin** | melee | the ordinary body in a warband; weak alone, a problem in numbers |
-| **Goblin Archer** | ranged | quick, and no tougher than the bodies around it; drops from a table of its own that carries spit-roast rat |
-| **Goblin Mage** | caster | frail, dangerous, and worth the most; drops from a table of its own that carries a tome |
+A family is meant to hold enemies across a spread of points, cheap ones and costly
+ones and every role it has a use for. The cheap members are what let it appear on a
+shallow floor at all, and the costly ones are what keep it a threat further down.
 
-The archer and the mage are what make a goblin band a question of priorities rather
-than of arithmetic. Every one of them can be reached at any time, so which to spend a
-turn on is the whole decision: the mage is the danger, the bodies are the damage, and
-nothing protects either.
+| Family | Enemy | Role | Points | Character |
+|---|---|---|---|---|
+| Goblin | Goblin Scout | ranged | 1 | half a warrior's body and bite; quick, and worth killing only when nothing worse is standing |
+| Goblin | Goblin Warrior | melee | 2 | the body of a warband; weak alone, a problem in numbers |
+| Goblin | Goblin Shaman | caster | 3 | frail, hits hard, and the first thing worth finding |
+| Undead | Zombie Lurker | melee | 3 | the slowest thing in the dungeon, and slow to put down |
+| Undead | Skeleton Warrior | melee | 4 | shrugs off a weak blow almost entirely |
+| Undead | Skeleton Archer | ranged | 4 | armoured, and as quick to loose as anything down here |
+| Undead | Ghoul Stalker | melee | 5 | quick enough to run a party down in a corridor |
+| Undead | Skeleton Mage | caster | 5 | the priority in any undead fight |
+
+The goblins are made of the same small, ill-fed bodies, so their attributes sit on one
+scale; what separates a scout from a warrior is how much of them there is and what they
+carry. The Goblin Warrior is the anchor combat's numbers are calibrated against, so its
+stats are the fixed point the rest of the roster is judged from.
+
+The undead are what armour and hit points are for: a skeleton turns aside what a weak
+weapon does to it, a zombie takes a long time to put down and is the slowest thing in
+the dungeon, and a ghoul is what makes a slow party's corridor dangerous.
+
+Every enemy names the loot table it drops from. The goblins keep tables of their own,
+since what each carries differs — the scout's adds spit-roast rat, the shaman's a tome —
+and the undead share one, since nothing in a crypt is carrying its lunch.
 
 An enemy has **armour**, exactly as a character does, and it decides what every blow
 against it is worth. It is authored, since an enemy wears nothing it could take off. A
-goblin is lightly protected; something in plate later will shrug off a weak blow
-entirely, down to the floor every blow is held to.
+goblin is lightly protected; a skeleton shrugs off a weak blow almost entirely, down to
+the floor every blow is held to.
 
-### What an enemy is worth
+### Points, and what an enemy is worth
 
-`potValue` is authored, not computed, and the guideline is that an **ordinary enemy of
-floor tier N is worth about 24 × N**, with a dangerous one worth up to twice that. A
-floor-one goblin at 28, an archer at 36 and a mage at 48 are that rule applied. The
-figure is set for a game in which every skill advances at one rate, so a pot reaches a
-character's skill undiluted by any class multiplier.
+`points` is authored: it is a judgement of how much trouble an enemy is, made by
+whoever writes it down. A scout with half a warrior's hit points and half its bite is
+worth about half the points. Nothing computes points from the other fields, because
+how dangerous a stat block is depends on things a formula would weigh badly — a caster
+that dies to one blow and hits like a hammer is not the sum of its numbers.
 
-The pot scaling with the floor is the other half of the rank curve. A rank costs more
-than the last one did, and a deeper enemy is worth more than a shallower one, so
-advancing a rank takes seven or eight floor-appropriate fights at any depth — while the
-same rank bought with floor-one goblins takes four times as many by the end. Farming
-decays without being forbidden.
+**What defeating an enemy is worth follows from its points**: its pot value is its
+points times a fixed rate, fourteen, so a two-point Goblin Warrior is worth twenty-eight. An
+enemy that is dangerous is one rated at more points, and it pays for itself in the same
+step. Authoring pot separately would let the two disagree, and an enemy that is cheap
+to field and generous to kill is a farm.
 
-## Bands
+Because a floor's budget grows with its number, so does what a floor-appropriate fight
+pays. A full encounter on the first floor is six points, which is eighty-four to the
+pot — the figure the party's rank costs are set against. The rate is set for a game in
+which every skill advances at one rate, so a pot reaches a character's skill undiluted
+by any class multiplier. The pot grows a floor at a time
+while a rank's cost grows a rank at a time, so advancing takes a similar number of
+floor-appropriate fights at any depth, and the same rank bought on the first floor
+takes ever more of them. Farming decays without being forbidden.
 
-A band is a named group template: which enemies appear together, and how many of each.
-Generation decides where a band is placed; the band decides what a band is.
+## Encounters
+
+An encounter is assembled from **one family, to a points budget**. The budget belongs to
+the floor and grows with the floor's number: six points on the first floor and two more
+on each one below it. Both numbers are content data rather than code.
+
+Assembling one is a matter of spending the budget:
+
+1. **Choose a family** from those that can field anything on this floor — a family whose
+   cheapest member costs more than the budget cannot, and is passed over. The choice is
+   drawn from the seed, each eligible family alike.
+2. **Draw a member** of that family, from those the remaining budget can still afford,
+   each alike, and subtract what it costs.
+3. **Repeat** until nothing the family holds is affordable, or the group has reached the
+   limit combat sets on an enemy group.
 
 ```
-goblin warband
-  goblin  ×2–4
+first floor, budget 6, goblin    →  Warrior, Scout, Shaman        (2 + 1 + 3)
+first floor, budget 6, undead    →  Zombie Lurker, Zombie Lurker  (3 + 3)
+fourth floor, budget 12, undead  →  Ghoul Stalker, Skeleton Archer, Zombie Lurker
 ```
 
-The count is a range drawn from the seed, so no two warbands are the same size and
-none of them is a surprise either. A band never exceeds the group limit combat sets.
+Nothing is assigned to a depth. **An enemy appears wherever it is affordable**: a
+skeleton mage can turn up on the first floor only as the bulk of a fight, while deeper
+down it arrives with company. Difficulty rises a floor at a time rather than at
+boundaries, and authoring a new enemy into a family is enough for it to start appearing
+wherever its points fit.
 
-More elaborate bands — archers behind a screen of bodies, a mage with a bodyguard — are
-authoring, and the machinery for them is the same.
+The draw is from the seed, so the same seed, floor and budget assemble the same
+encounter. The result is a flat band: its members have no positions among themselves,
+only an order the display reads them in.
+
+**A band moves at the pace of its slowest member.** A group roams as one thing, and a
+band that left its zombies behind would no longer be a band. So a band's cost to cross a
+tile is the highest of its members' costs, which also means a ghoul running with zombies
+is no quicker than they are — the ghoul's speed is a threat when it is fielded among its
+own kind.
 
 ## Roaming
 
@@ -161,8 +220,8 @@ was for, and the roamer has to re-notice the party like anything else.
 
 ### Movement
 
-Every roamer, like the party, pays a number of ticks to cross a tile, drawn from its own
-Dexterity. When the party takes a step, the ticks that step consumed are handed to each
+Every roamer, like the party, pays a number of ticks to cross a tile, drawn from the
+Dexterity of its slowest member. When the party takes a step, the ticks that step consumed are handed to each
 roamer to spend against its own cost, with any remainder carried forward.
 
 | State | Behaviour |
@@ -215,8 +274,9 @@ other first. Who acts first is decided by combat's own opening draw.
 When exploration re-stocks a floor, it asks generation what refills the rooms, and
 generation asks here. What comes back is a set of bands and where they stand.
 
-A re-stocking never touches the floor's construction, so this segment
-answers only with occupants. A warband that is moved keeps who it is — its members, their
+A re-stocking never touches the floor's construction, so this segment answers only with
+occupants. A band that returns is assembled to the budget of the floor it returns to,
+exactly as the floor's first stocking was. A warband that is moved keeps who it is — its members, their
 wounds, its loot — and forgets the party: it arrives unaware.
 
 Nothing is ever placed on the tile the party occupies: a floor that re-stocks around a
@@ -249,7 +309,12 @@ abilities are all later, and all want a reason more interesting than list order.
 | Where a roster lives | One JSON file per enemy under `src/game-data/enemies` | A table inside the module that reads it; one file holding every enemy | A file per enemy is hand-editable, diffs cleanly, and is added without touching code. One big table makes every content edit a change to a module, and puts authoring inside a programming language. |
 | What role is for | What an enemy fights with, and nothing positional | A field deciding where an enemy stands | There is nowhere to stand: combat has no positions. Role survives because a swordsman and a caster still differ in what they do, what they can be given, and how they are drawn. |
 | Choosing a target | Drawn from every standing character, weighted only by Ironclad | The first legal target; the weakest character | With everyone reachable, striking the first every time concentrates a whole band on one character by accident of list order, which kills them before the fight is a fight. Aiming at the weakest is a real behaviour worth having, but it belongs with the rest of enemy intelligence rather than arriving as a side effect of removing rows. |
-| Group composition | Named bands with count ranges | Filling an encounter budget from a table | A band is legible: a goblin warband is two to four goblins, and an author can picture it. Budgets are worth having later for variety, but they make it hard to say what any particular fight will be. |
+| Group composition | One family, drawn to a points budget that grows with the floor number | Named band templates with count ranges; enemies assigned to depth tiers | A named band is the same fight each time, and a deeper floor needs another band written for it. Tiers make difficulty jump at each boundary and tie an enemy to one stretch of the dungeon. A budget rises a floor at a time, and an enemy appears wherever it is affordable. |
+| One family per encounter | Every member drawn from one family | Drawing members from the whole roster | A fight of goblins and skeletons together is a fight with no character. One family gives each encounter a shape a player learns to read, and makes what a family holds a design decision rather than a pool. |
+| Points | Authored per enemy | Computed from hit points, damage and armour | A formula weighs a stat block badly: a caster that dies to one blow and hits like a hammer is more dangerous than its sum. The author is in the better position to judge. |
+| Pot value | Derived from points at a fixed rate | Authored separately; scaled with depth | Two authored numbers for one enemy can disagree, and one that is cheap to field and generous to kill is a farm. Deriving it makes a fight's reward grow with the floor's budget, which is the growth the rank costs are set against. |
+| A band's pace | Its slowest member's | Its first member's; its quickest member's | A band roams as one thing. Taking the quickest would let one ghoul drag zombies through a corridor at its own speed. |
+| Role in the name | Every enemy named as family plus role noun | A bare creature name | A player picks targets from names in a column; "Skeleton" does not say whether it is the archer or the mage. |
 | Awareness | Proximity alone | Line of sight, as the party sees | Proximity lets a roamer hear a party it cannot see, so something round a corner can already be coming when the party first lays eyes on it. That keeps corners dangerous, which line of sight on both sides would not. |
 | Contact | Neither side may enter the other's tile; the attempted entry is the encounter | Contact when the two share a tile | Sharing a tile makes a chase unresolvable: a pursuer that follows the party step for step is never escaped, because every attempt to break off ends with it still on top of them. Barring the entry hands the outcome of a chase back to speed. |
 | Pursuit speed | Each side pays its own tick cost to cross a tile | Aware roamers matching the party's pace exactly | Paying separately makes outrunning something a real possibility decided by who the party brought, rather than a chase nobody can ever win. It also makes Dexterity matter in a corridor and not only in a fight. |
@@ -266,7 +331,7 @@ abilities are all later, and all want a reason more interesting than list order.
 2. ✅ **An enemy is a character in every field but class**, and its total level is summed from its ranks.
 3. ✅ **Role says what an enemy fights with**, never where it stands.
 4. ✅ **Every enemy is one JSON file** under `src/game-data/enemies`.
-5. ✅ **A band is a named template** with count ranges, drawn from the seed.
+5. ✅ **An encounter is drawn from one family to the floor's points budget**, from the seed.
 6. ✅ **Enemies fight under the same rules the party does**, reachable by anyone and able to reach anyone.
 7. ✅ **An enemy's target is drawn from every standing character**, never taken by list order, with a fighter's Ironclad weighting the draw.
 8. ✅ **Awareness is proximity alone.**
@@ -275,15 +340,19 @@ abilities are all later, and all want a reason more interesting than list order.
 11. ✅ **Every roamer pays its own tick cost to cross a tile**, so a faster party can outrun a slower pursuer.
 12. ✅ **Roamers move through passages**, never through walls or closed doors.
 13. ✅ **The party and a roamer never share a tile**; the attempted entry is the encounter.
-14. ✅ **An enemy names the loot table it drops from**, and naming none means it carries nothing. Every goblin names the one goblin table for now.
+14. ✅ **An enemy names the loot table it drops from**, and naming none means it carries nothing. Each goblin has a table of its own; the undead share one.
+15. ✅ **Pot value is points times fourteen**, never authored.
+16. ✅ **The budget is six on the first floor and two more for each floor below.**
+17. ✅ **A band moves at its slowest member's pace.**
+18. ✅ **No enemy is assigned to a depth**; it appears wherever its points fit.
 
 ### Deferred
 
-1. **Abilities.** Nothing here casts or uses a special attack yet; the goblin mage is a caster in role only until abilities exist.
-2. **Encounter budgets.** Assembling a group to a difficulty target, rather than from a named band.
+1. **Abilities.** Nothing here casts or uses a special attack yet; the shamans and mages are casters in role only until abilities exist.
+2. **Variety in an encounter's size.** Every encounter spends what its floor's budget allows. Whether some should spend less, or more, is untested.
 3. **Behaviour beyond a legal target.** Focus fire, guarding casters, fleeing when hurt.
 4. **Ambient encounters.** Every fight currently begins with a roamer the party can in principle see coming. Whether a floor should also produce encounters out of nothing, on a step, is unasked in either segment — exploration has no hook for one.
-5. **Deeper rosters.** One floor's worth of goblins exists. What lives further down, and how a roster escalates with depth, is unauthored.
+5. **Weighting families.** Every eligible family is drawn alike. Whether a family should grow likelier, or rarer, with depth is unasked.
 6. **Notice range as a stat.** Every enemy currently notices at the same distance; whether a roster should vary it is untested.
 7. **Standing still.** A party that only turns spends no ticks, so nothing chasing it ever arrives. Exploration has this recorded as an open question; enemies are what finally make it matter.
 

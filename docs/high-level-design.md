@@ -164,6 +164,7 @@ flowchart TB
         explore["Exploration — tile and facing, stepping, discovery, encounters"]
         dungeon["Dungeon generation — floors from archetypes"]
         loot["Loot and items — generation, inventory, equipment"]
+        enemies["Enemies — families, points, encounters, roaming"]
         magic["Magic — spells, spell slots, casting"]
         camp["Camp — resting, and what it restores"]
         food["Food — hunger, ingredients, the pot"]
@@ -185,6 +186,9 @@ flowchart TB
     content --> dungeon
     content --> combat
     content --> loot
+    content --> enemies
+    explore --> enemies
+    enemies --> combat
     dungeon --> loot
     loot --> party
     combat --> magic
@@ -226,7 +230,9 @@ to survive a save.
 reproducible, so a floor can be regenerated identically and tested. Generation also
 places a floor's chests, within the archetype's loot budget. Floors form a
 graph rather than a stack: a floor's connectors name target floors by id, so one
-floor may lead to several, and depth is a label rather than a computed property.
+floor may lead to several. A floor's number is its place on the stairway down from the
+entrance, which a shortcut past it does not change, and it is what the dungeon's
+difficulty grows with: one floor harder than the last, never in steps.
 Floors are generated once and persist for the campaign. The dungeon is not simulated
 while the party is away; a floor is re-stocked on return in proportion to the time
 elapsed, so a known map stays accurate about its layout and unreliable about what
@@ -258,6 +264,14 @@ then starving, which drains hit points but never kills. Food is found as loot, d
 enemies, foraged at camp, and carried from the start. It is eaten only at camp, from one
 pot whose ingredients decide the meal: what dominates the pot decides the buff it gives,
 and the cook's skill decides how strong.
+
+**Enemies.** What the dungeon is made dangerous with, and how it gathers into
+encounters. Every enemy belongs to a family and carries a points rating of how much
+trouble it is. An encounter is drawn from one family to a points budget that grows
+with the floor number, so a deeper floor fields more, or worse, of the same kinds of
+thing, and an enemy too costly for a floor's budget simply does not appear there.
+What defeating an enemy teaches follows from its points, so a fight's reward grows
+with the floor exactly as its danger does.
 
 **Content definitions.** The authored guidelines generation runs inside — floor
 archetypes, encounter budgets, loot tables, spells, ability definitions — and the combatants
@@ -301,6 +315,7 @@ work first reaches it rather than all at once.
 | Combatants authored as one file each, in a data folder | A table per kind inside the module that reads it | A file per combatant is editable by hand, diffs cleanly, and can be added without touching code. Bundling them into the module that consumes them is what makes content look like a code change and keeps non-code edits inside a programming language. |
 | Death recoverable, at a cost | Permadeath; death impossible | Follows the *setbacks, not erasure* tenet. A death the player can undo for free is not a consequence; one they cannot undo at all contradicts the single-save structure. |
 | Loot rolled by rarity from the top tier down: a chance at legendary, and on a miss a chance at epic, then rare, then uncommon, with common the floor | One weighted draw across every item in a table; a fixed drop per enemy | A single weighted draw makes the rare items' odds depend on how many common items share the table, so authoring another dagger quietly makes a legendary scarcer. Rolling tier by tier keeps each tier's odds a number someone wrote down, and changing one tier leaves the others where they were. A fixed drop makes every fight's reward known in advance, and a find that can be predicted is not a find. |
+| Encounters drawn from one enemy family to a points budget that grows with the floor number | Named band templates; enemies assigned to depth tiers | A named band is the same fight every time it appears, and growing the dungeon means authoring a band per depth. Tiers make difficulty jump at each boundary and make an enemy belong to one stretch of the dungeon. A budget scales a step at a time, lets any enemy appear wherever it is affordable, and makes adding an enemy to a family enough for it to start turning up. |
 | Procedural generation constrained by authored data | Fully hand-authored floors; unconstrained generation | Hand-authoring every floor is unsustainable solo; unconstrained generation produces incoherent dungeons. Authored archetypes and tables bound the generator's output space. |
 | First-person 2D view plus a corner automap | Top-down view of the whole floor; first-person with no automap; 3D or raycast rendering | The first-person view makes the dungeon a place to be lost in, which is the genre's appeal; the automap keeps being lost from becoming tedious. A top-down view gives orientation for free and loses the tension. 3D is disproportionate for a 2D sprite game and costs mobile performance. |
 | Facing and discovered tiles are simulation state | Treating facing as camera state and discovery as automap state | The automap must show what the party actually saw, and that has to survive a save. Putting either in the presentation layer would mean the renderer owns state the save file needs. |

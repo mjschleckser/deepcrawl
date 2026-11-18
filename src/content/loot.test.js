@@ -60,8 +60,8 @@ describe('the authored tables', () => {
   it('reads every table file, keyed by what it calls itself', () => {
     const tables = lootTables();
 
-    expect(Object.keys(tables).sort()).toEqual(['chest', 'goblin', 'goblin_archer', 'goblin_mage']);
-    expect(lootTableById('goblin').id).toBe('goblin');
+    expect(Object.keys(tables).sort()).toEqual(['chest', 'goblin_scout', 'goblin_shaman', 'goblin_warrior', 'undead']);
+    expect(lootTableById('goblin_warrior').id).toBe('goblin_warrior');
     expect(lootTableById('nothing')).toBeNull();
   });
 
@@ -80,18 +80,18 @@ describe('the authored tables', () => {
 
 describe('where tomes are found', () => {
   // @spec LOOT-DATA-004
-  it('puts the tome of Fire Bolt in the chest table and the goblin mage table, and not the goblin table', () => {
+  it('puts the tome of Fire Bolt in the chest table and the goblin shaman table, and not the goblin warrior table', () => {
     const has = (id) => lootTableById(id).items.some((item) => item.id === 'tome_of_fire_bolt');
     expect(has('chest')).toBe(true);
-    expect(has('goblin_mage')).toBe(true);
-    expect(has('goblin')).toBe(false);
+    expect(has('goblin_shaman')).toBe(true);
+    expect(has('goblin_warrior')).toBe(false);
   });
 });
 
 describe('where wands are found', () => {
   // @spec LOOT-DATA-005
-  it('puts the wand in the goblin, goblin mage and chest tables', () => {
-    for (const id of ['goblin', 'goblin_mage', 'chest']) {
+  it('puts the wand in the goblin warrior, goblin shaman and chest tables', () => {
+    for (const id of ['goblin_warrior', 'goblin_shaman', 'chest']) {
       expect(lootTableById(id).items.map((item) => item.id)).toContain('wand');
     }
   });
@@ -102,12 +102,20 @@ describe('where food is found', () => {
   it('puts the foods in the tables the design names', () => {
     const ids = (table) => lootTableById(table).items.map((item) => item.id);
     for (const id of ['ration', 'smoked_sausage', 'honeycomb', 'dragonpepper']) expect(ids('chest')).toContain(id);
-    for (const table of ['goblin', 'goblin_archer', 'goblin_mage']) {
+    for (const table of ['goblin_warrior', 'goblin_scout', 'goblin_shaman']) {
       expect(ids(table)).toContain('ration');
       expect(ids(table)).toContain('goblin_haunch');
     }
-    expect(ids('goblin_archer')).toContain('spit_roast_rat');
-    expect(ids('goblin')).not.toContain('spit_roast_rat');
-    for (const id of ['glowcap', 'mages_spice_pouch']) expect(ids('goblin_mage')).toContain(id);
+    expect(ids('goblin_scout')).toContain('spit_roast_rat');
+    expect(ids('goblin_warrior')).not.toContain('spit_roast_rat');
+    for (const id of ['glowcap', 'mages_spice_pouch']) expect(ids('goblin_shaman')).toContain(id);
+  });
+
+  // @spec LOOT-DATA-007
+  it('gives the undead a table of their own that carries no food', () => {
+    const foods = ['ration', 'goblin_haunch', 'spit_roast_rat', 'glowcap', 'mages_spice_pouch', 'smoked_sausage', 'honeycomb', 'dragonpepper'];
+    const held = lootTableById('undead').items.map((item) => item.id);
+    expect(held.length).toBeGreaterThan(0);
+    for (const food of foods) expect(held).not.toContain(food);
   });
 });

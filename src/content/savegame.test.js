@@ -9,6 +9,7 @@ import {
   chooseOption, createFightController, playEnemyTurn, FightPhase,
 } from '../render/fight.js';
 import { createCampaign } from './campaign.js';
+import { lootTables } from './loot.js';
 import { itemById } from './items.js';
 import { enemyDefinitions } from './combatants.js';
 import {
@@ -327,7 +328,8 @@ describe('resuming', () => {
     expect(members.length).toBeGreaterThan(0);
     const roster = enemyDefinitions();
     for (const member of members) expect(member.loot).toBe(roster[member.id]?.loot ?? roster[member.id.replace(/-\d+$/, '')].loot);
-    expect(migrated.encounter.enemies.members.map((e) => e.loot)).toEqual(['goblin_archer', null]);
+    // The archer has since been renamed the scout, and so has its table.
+    expect(migrated.encounter.enemies.members.map((e) => e.loot)).toEqual(['goblin_scout', null]);
   });
 
   // @spec SAVE-READ-010
@@ -383,6 +385,44 @@ describe('resuming', () => {
     }
     expect(shields.find((i) => i.id === 'round_shield').armour).toBeGreaterThan(0);
     expect(shields.find((i) => i.id === 'lost_buckler').armour).toBe(0);
+  });
+
+  /** A save as version 5 wrote it: no floor numbers, and goblins under their old names. */
+  function versionFiveSave() {
+    const campaign = createCampaign({ seed: 9 });
+    const saved = JSON.parse(encodeCampaign(campaign));
+    saved.version = 5;
+    for (const floor of saved.plan.floors) delete floor.floorNumber;
+    saved.exploration.roamers[0].band.members = [
+      { id: 'GOBLIN', name: 'Goblin', instanceId: 'GOBLIN-0', loot: 'goblin' },
+      { id: 'GOBLIN_ARCHER', name: 'Goblin Archer', instanceId: 'GOBLIN_ARCHER-1', loot: 'goblin_archer' },
+    ];
+    saved.encounter = {
+      enemies: { members: [{ id: 'GOBLIN_MAGE-2', name: 'Goblin Mage', loot: 'goblin_mage' }, { id: 'WOLF-0', loot: null }] },
+    };
+    return { saved, plan: campaign.plan };
+  }
+
+  // @spec SAVE-READ-005
+  // @spec GEN-PLAN-012
+  it('numbers the floors of a version 5 plan down its stairs', () => {
+    const { saved, plan } = versionFiveSave();
+
+    const migrated = migrate(saved);
+    expect(migrated.version).toBe(SAVE_FORMAT);
+    expect(migrated.plan.floors.map((f) => f.floorNumber)).toEqual(plan.floors.map((f) => f.floorNumber));
+  });
+
+  // @spec SAVE-READ-012
+  it('reads goblins placed under their old names, and their tables, under the new ones', () => {
+    const { saved } = versionFiveSave();
+
+    const migrated = migrate(saved);
+    expect(migrated.exploration.roamers[0].band.members.map((m) => m.loot)).toEqual(['goblin_warrior', 'goblin_scout']);
+    expect(migrated.encounter.enemies.members.map((m) => m.loot)).toEqual(['goblin_shaman', null]);
+    // Every table a placed enemy names is one that exists.
+    const tables = lootTables();
+    for (const m of migrated.exploration.roamers.flatMap((r) => r.band.members)) expect(tables[m.loot]).toBeTruthy();
   });
 
   // @spec SAVE-READ-011

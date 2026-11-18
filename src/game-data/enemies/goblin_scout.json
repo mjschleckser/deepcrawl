@@ -1,0 +1,27 @@
+{
+  "id": "GOBLIN_SCOUT",
+  "name": "Goblin Scout",
+  "role": "RANGED",
+  "family": "GOBLIN",
+  "points": 1,
+  "attributes": {
+    "MIGHT": 3,
+    "CONSTITUTION": 2,
+    "DEXTERITY": 10,
+    "INTELLECT": 3,
+    "RESOLVE": 3
+  },
+  "ranks": {
+    "BOW": 2,
+    "DETECTION": 2
+  },
+  "maxHitPoints": 5,
+  "attack": {
+    "skill": "BOW",
+    "baseDamage": 3
+  },
+  "armour": 1,
+  "forbidsEscape": false,
+  "portrait": "goblin_scout.png",
+  "loot": "goblin_scout"
+}

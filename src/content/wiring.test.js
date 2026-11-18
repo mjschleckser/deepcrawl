@@ -32,7 +32,7 @@ function walkUntil(campaign, predicate, limit = 1200) {
 
 // Stand a warband directly in the party's path and walk into it. Neither side may
 // enter the other's tile, so contact has to be provoked by the step itself rather than
-// by parking the goblins on top of the party.
+// by parking a warband on top of the party.
 function stepIntoContact(campaign, limit = 20) {
   const { state } = campaign;
   const planted = state.roamers[0];
@@ -75,7 +75,7 @@ describe('a campaign has a party', () => {
 });
 
 describe('roamers live on the floor', () => {
-  it('puts bands of goblins on the entrance floor', () => {
+  it('puts bands on the entrance floor', () => {
     const { state } = booted();
 
     expect(state.roamers.length).toBeGreaterThan(0);
@@ -259,8 +259,8 @@ describe('winning a fight', () => {
     const result = fightToTheEnd(campaign);
     campaign.concludeEncounter();
 
-    // Every goblin carries a table, and each drops some gold.
-    expect(tables.every((t) => ['goblin', 'goblin_archer', 'goblin_mage'].includes(t))).toBe(true);
+    // Every enemy carries a table, and each drops some gold.
+    expect(tables.every((t) => ['goblin_warrior', 'goblin_scout', 'goblin_shaman', 'undead'].includes(t))).toBe(true);
     expect(result.finds.gold).toBeGreaterThan(0);
     expect(purseOf(campaign.party)).toBe(result.finds.gold);
     expect(packOf(campaign.party).map((i) => i.id)).toEqual([...carried, ...result.finds.items.map((i) => i.id)]);

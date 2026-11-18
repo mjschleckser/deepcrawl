@@ -1,0 +1,26 @@
+{
+  "id": "GHOUL_STALKER",
+  "name": "Ghoul Stalker",
+  "role": "MELEE",
+  "family": "UNDEAD",
+  "points": 5,
+  "attributes": {
+    "MIGHT": 9,
+    "CONSTITUTION": 8,
+    "DEXTERITY": 16,
+    "INTELLECT": 3,
+    "RESOLVE": 7
+  },
+  "ranks": {
+    "BLADE": 4,
+    "DETECTION": 3
+  },
+  "maxHitPoints": 16,
+  "attack": {
+    "skill": "BLADE",
+    "baseDamage": 8
+  },
+  "armour": 2,
+  "forbidsEscape": false,
+  "loot": "undead"
+}

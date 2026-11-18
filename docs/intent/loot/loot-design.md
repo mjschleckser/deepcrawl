@@ -83,9 +83,10 @@ deep-floor ogre and a deep archetype point at tables whose odds and items are de
 ones. Loot never needs to know how deep a floor is, and the same rule holds for every
 source.
 
-For now there is one enemy and one archetype, so there are two tables: the goblins'
-drops and the chest table. Every floor pays the same until archetypes vary with depth
-(GEN-PLAN-008) and deeper enemies exist to name deeper tables.
+For now there is one archetype, so one chest table, and drop tables that enemies name:
+each goblin's own, and one the undead share. A chest pays the same on every floor until
+archetypes vary with depth (GEN-PLAN-008); drops already grow with depth, because a
+deeper floor fields more enemies, or costlier ones, and each one rolls.
 
 ### Chests pay better than drops
 
@@ -128,8 +129,8 @@ the fight's own generator, and hands every find to the party. The finds are adde
 victory's outcome, so the banner can report what the fight was worth in gold and items
 as it already reports the experience.
 
-**Drops are per enemy, not per band.** A larger band pays more, and a goblin mage can
-carry what a goblin cannot. A band-level table would give a band of two what a band of
+**Drops are per enemy, not per band.** A larger band pays more, and a goblin shaman can
+carry what a goblin warrior cannot. A band-level table would give a band of two what a band of
 eight gives.
 
 **Only a victory yields.** An escape leaves the band standing, with its gold. A defeat
@@ -167,8 +168,9 @@ a town; until then, gold is a score that will later become a currency.
 ## Food
 
 Food is found the way any item is. Chests carry rations and the richer foods — smoked
-sausage, honeycomb, dragonpepper; goblins drop rations and haunches; the goblin archer's
-table adds spit-roast rat; and the goblin mage's carries glowcaps and spice. Food is mostly authored at common or uncommon, so it
+sausage, honeycomb, dragonpepper; goblins drop rations and haunches; the goblin scout's
+table adds spit-roast rat; and the goblin shaman's carries glowcaps and spice. The undead
+carry no food. Food is mostly authored at common or uncommon, so it
 turns up often enough to keep a careful party fed, and never often enough that hunger stops
 mattering. Foraging at camp is the other source, and belongs to the food segment.
 
@@ -182,8 +184,8 @@ it; who may read one, and when, belongs to the magic segment.
 
 **Tomes are rare finds.** A tome is authored at rare or above, so it comes out of the
 tiers loot reaches least often. Chests carry tomes, and so do the enemies whose loot
-tables name them: the goblin mage drops from a table of its own, the goblin's table with
-the tome added, because a caster is where a book of spells is believable.
+tables name them: the goblin shaman drops from a table of its own, the goblin warrior's
+table with the tome added, because a caster is where a book of spells is believable.
 
 Using one is the party's operation, not this segment's, and the cost depends on where
 it happens:
@@ -223,7 +225,7 @@ visible from one place.
 | Exploration | a `chest` tile feature; stepping onto an unopened chest opens it, costs a tick and hands its find to the party; a per-floor record of opened chests, saved |
 | Persistence | save format 4: the party's purse and each floor's opened chests, with a migration from format 3 that starts the purse at zero and every chest unopened |
 | Presentation | the victory banner lists gold and items found; opening a chest shows a report over the view, dismissed by a press; the Items screen shows the purse, draws each item's name in its rarity's colour, and offers consumables as rows that use them; the corridor and the automap draw a chest, open or closed |
-| Content | two loot tables under `src/game-data/loot`, the goblins' drops and a richer chest table; a few items above common; potions in two or three sizes |
+| Content | loot tables under `src/game-data/loot`: the drops each enemy names, and a richer chest table; a few items above common; potions in two or three sizes |
 
 ## Authoring
 
@@ -262,7 +264,7 @@ or archetype naming a table that doesn't exist is rejected the same way.
 6. ✅ **Potions heal**, a fixed amount, and only whoever drinks them; an unconscious character can't drink.
 7. ✅ **Gold is counted in a purse** and not yet spent.
 8. ✅ **A chest pays better than the drops on its floor**, because it never refills.
-9. ✅ **Two tables for now**, the goblins' drops and the chest table. Per-floor tables come with depth-varying archetypes and enemies.
+9. ✅ **Drop tables are named by enemies**: each goblin has its own and the undead share one. Per-floor chest tables come with depth-varying archetypes.
 
 ### Deferred
 

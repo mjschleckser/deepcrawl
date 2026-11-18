@@ -91,9 +91,9 @@ The first ingredients, with what each eater gets from one before the cook's skil
 |---|---|---|---|---|---|
 | **Ration** | common | 600 | 2 | — | the starting supply; chests; goblins |
 | **Goblin Haunch** | common | 450 | 8 | hearty 3 | goblins |
-| **Spit-roast Rat** | common | 250 | 4 | nimble 2, hearty 1 | goblin archers |
-| **Glowcap** | uncommon | 150 | 2 | arcane 3 | goblin mages; foraging |
-| **Mage's Spice Pouch** | rare | 0 | 0 | arcane 4, warming 2 | goblin mages |
+| **Spit-roast Rat** | common | 250 | 4 | nimble 2, hearty 1 | goblin scouts |
+| **Glowcap** | uncommon | 150 | 2 | arcane 3 | goblin shamans; foraging |
+| **Mage's Spice Pouch** | rare | 0 | 0 | arcane 4, warming 2 | goblin shamans |
 | **Bitterleaf** | common | 100 | 10 | tough 2 | foraging |
 | **Fleetroot** | common | 150 | 3 | nimble 2 | foraging |
 | **Cave Moss** | common | 200 | 6 | hale 1, warming 1 | foraging |
