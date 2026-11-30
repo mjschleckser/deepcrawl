@@ -103,18 +103,17 @@ const names = (plan) => plan.entries.filter((e) => e.kind === 'ROW').map((e) => 
 describe('the Items screen\'s sections', () => {
   // @spec PRESENT-ITEMS-005
   // @spec PRESENT-ITEMS-006
-  it('sorts the pack into All, Equipment, Consumables and Food, and lists nothing worn', () => {
+  it('sorts the pack into Equipment, Consumables and Food, and lists nothing worn', () => {
     const party = stocked();
     const plan = (section) => buildItemsPlan(party, viewport, { section });
 
-    expect(plan(ItemsSection.ALL).tabs.map((t) => t.label)).toEqual(['All', 'Equipment', 'Consumables', 'Food']);
-    expect(plan(ItemsSection.ALL).tabs.find((t) => t.selected).section).toBe(ItemsSection.ALL);
-    expect(names(plan(ItemsSection.ALL))).toEqual(['Dagger', 'Chainmail', 'Minor Healing Potion ×2', 'Ration']);
+    expect(plan(ItemsSection.EQUIPMENT).tabs.map((t) => t.label)).toEqual(['Equipment', 'Consumables', 'Food']);
+    expect(plan(ItemsSection.EQUIPMENT).tabs.find((t) => t.selected).section).toBe(ItemsSection.EQUIPMENT);
     expect(names(plan(ItemsSection.EQUIPMENT))).toEqual(['Dagger', 'Chainmail']);
     expect(names(plan(ItemsSection.CONSUMABLES))).toEqual(['Minor Healing Potion ×2']);
     expect(names(plan(ItemsSection.FOOD))).toEqual(['Ration']);
     // Bram's sword is worn, so it is not in the pack.
-    expect(names(plan(ItemsSection.ALL))).not.toContain('Shortsword');
+    expect(names(plan(ItemsSection.EQUIPMENT))).not.toContain('Shortsword');
   });
 
   // @spec PRESENT-ITEMS-006
@@ -128,14 +127,15 @@ describe('the Items screen\'s sections', () => {
   // @spec PRESENT-ITEMS-008
   it('writes each item\'s numbers beneath it, and greys nothing', () => {
     const party = stocked();
-    const plan = buildItemsPlan(party, viewport, { section: ItemsSection.ALL });
-    const row = (name) => plan.entries.find((e) => e.name === name);
+    const plan = (section) => buildItemsPlan(party, viewport, { section });
+    const entries = Object.values(ItemsSection).flatMap((section) => plan(section).entries);
+    const row = (name) => entries.find((e) => e.name === name);
 
     expect(row('Dagger').detail).toBe(itemDetail(dagger()));
     expect(row('Chainmail').detail).toBe('Body · Heavy Armour · armour 5');
     expect(row('Minor Healing Potion ×2').detail).toBe('Heals 8');
     expect(row('Ration').detail).toBe('fullness 600 · heals 2');
-    expect(plan.entries.filter((e) => e.kind === 'ROW').every((e) => !e.greyed)).toBe(true);
+    expect(entries.filter((e) => e.kind === 'ROW').every((e) => !e.greyed)).toBe(true);
   });
 
   // @spec PRESENT-ITEMS-023
@@ -155,8 +155,11 @@ describe('the Items screen\'s sections', () => {
     stow(party, dagger());
     stow(party, potion());
 
-    expect(names(buildItemsPlan(party, viewport, {}))).toEqual([
-      'Dagger', 'Chainmail', 'Minor Healing Potion ×2', 'Dagger',
+    expect(names(buildItemsPlan(party, viewport, { section: ItemsSection.CONSUMABLES }))).toEqual([
+      'Minor Healing Potion ×2',
+    ]);
+    expect(names(buildItemsPlan(party, viewport, { section: ItemsSection.EQUIPMENT }))).toEqual([
+      'Dagger', 'Chainmail', 'Dagger',
     ]);
   });
 
@@ -186,12 +189,12 @@ describe('the Items screen\'s sections', () => {
 describe('the Items screen out of a fight', () => {
   // @spec PRESENT-ITEMS-001
   // @spec PRESENT-ITEMS-003
-  it('opens on All on I, telling exploration a menu is up', () => {
+  it('opens on Equipment on I, telling exploration a menu is up', () => {
     const { controller, state } = harness();
 
     pressKey(controller, 'i');
 
-    expect(screen(controller).section).toBe(ItemsSection.ALL);
+    expect(screen(controller).section).toBe(ItemsSection.EQUIPMENT);
     expect(state.menuOpen).toBe(true);
     expect(tickCount(state)).toBe(0);
   });
@@ -241,15 +244,17 @@ describe('the Items screen out of a fight', () => {
     tapTab(controller, ItemsSection.FOOD);
     expect(screen(controller).section).toBe(ItemsSection.FOOD);
     pressKey(controller, 'd');
-    expect(screen(controller).section).toBe(ItemsSection.ALL);
+    expect(screen(controller).section).toBe(ItemsSection.EQUIPMENT);
     pressKey(controller, 'ArrowLeft');
     expect(screen(controller).section).toBe(ItemsSection.FOOD);
     pressKey(controller, '2');
-    expect(screen(controller).section).toBe(ItemsSection.EQUIPMENT);
-    tapControl(controller, ItemsControl.NEXT);
     expect(screen(controller).section).toBe(ItemsSection.CONSUMABLES);
+    tapControl(controller, ItemsControl.NEXT);
+    expect(screen(controller).section).toBe(ItemsSection.FOOD);
     tapControl(controller, ItemsControl.PREVIOUS);
-    expect(screen(controller).section).toBe(ItemsSection.EQUIPMENT);
+    expect(screen(controller).section).toBe(ItemsSection.CONSUMABLES);
+    pressKey(controller, '4');
+    expect(screen(controller).section).toBe(ItemsSection.CONSUMABLES);
   });
 
   // @spec PRESENT-ITEMS-017
@@ -263,8 +268,8 @@ describe('the Items screen out of a fight', () => {
     pressKey(controller, 'w');
     expect(screen(controller).selected).toBe(0);
     for (let i = 0; i < 10; i++) pressKey(controller, 'ArrowDown');
-    expect(screen(controller).selected).toBe(2);
-    pressKey(controller, '4');
+    expect(screen(controller).selected).toBe(1);
+    pressKey(controller, '3');
     expect(screen(controller).selected).toBe(0);
 
     pressKey(controller, 'Enter');
@@ -335,6 +340,7 @@ describe('the Items screen out of a fight', () => {
     applyDamage(party, 'tam', 10);
     const hurt = character(party, 'tam').hitPoints;
     pressKey(controller, 'i');
+    tapTab(controller, ItemsSection.CONSUMABLES);
     tapRow(controller, 'Minor Healing Potion ×2');
 
     tapChoice(controller, 'tam');

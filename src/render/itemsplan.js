@@ -29,13 +29,10 @@ export const ItemsControl = {
  * @spec PRESENT-ITEMS-005
  */
 export const ItemsSection = {
-  ALL: 'ALL', EQUIPMENT: 'EQUIPMENT', CONSUMABLES: 'CONSUMABLES', FOOD: 'FOOD',
+  EQUIPMENT: 'EQUIPMENT', CONSUMABLES: 'CONSUMABLES', FOOD: 'FOOD',
 };
-export const SECTION_ORDER = [
-  ItemsSection.ALL, ItemsSection.EQUIPMENT, ItemsSection.CONSUMABLES, ItemsSection.FOOD,
-];
+export const SECTION_ORDER = [ItemsSection.EQUIPMENT, ItemsSection.CONSUMABLES, ItemsSection.FOOD];
 const SECTION_LABELS = {
-  [ItemsSection.ALL]: 'All',
   [ItemsSection.EQUIPMENT]: 'Equipment',
   [ItemsSection.CONSUMABLES]: 'Consumables',
   [ItemsSection.FOOD]: 'Food',
@@ -47,7 +44,7 @@ const titled = (key) => key.toLowerCase().split('_')
 
 export const SLOT_LABELS = { [Slot.MAIN_HAND]: 'Main hand', [Slot.OFF_HAND]: 'Off hand', [Slot.BODY]: 'Body' };
 
-/** Which section an item is listed under, besides All. */
+/** Which section an item is listed under. */
 export function sectionOf(item) {
   if (item.kind === ItemKind.FOOD) return ItemsSection.FOOD;
   if (isConsumable(item)) return ItemsSection.CONSUMABLES;
@@ -146,12 +143,12 @@ function readWords(party, characterId, item, spells, inFight) {
  * @spec PRESENT-ITEMS-006
  * @spec PRESENT-ITEMS-024
  */
-export function itemRows(party, section = ItemsSection.ALL) {
+export function itemRows(party, section) {
   const rows = [];
   const stacks = new Map();
   const stacking = (item) => isConsumable(item) || item.kind === ItemKind.FOOD;
   packOf(party).forEach((item, packIndex) => {
-    if (section !== ItemsSection.ALL && sectionOf(item) !== section) return;
+    if (sectionOf(item) !== section) return;
     if (stacking(item) && stacks.has(item.id)) {
       stacks.get(item.id).count += 1;
       return;
@@ -345,14 +342,14 @@ function itemEntry(item, { index, count = 1, detail, greyed = false, available =
  * @spec PRESENT-ITEMS-030
  */
 export function buildItemsPlan(party, viewport, {
-  section = ItemsSection.ALL, selected = 0, inFight = false, actingId = null, spells = {},
+  section = ItemsSection.EQUIPMENT, selected = 0, inFight = false, actingId = null, spells = {},
   scroll = 0, follow = true,
 } = {}) {
   if (!party) return null;
   const frame = pageFrame(viewport);
   const { scale, bounds, inner, gap, heading, rowHeight, tap, footY } = frame;
   // A fight asks only what can be drunk.
-  const open = inFight ? ItemsSection.CONSUMABLES : (SECTION_ORDER.includes(section) ? section : ItemsSection.ALL);
+  const open = inFight ? ItemsSection.CONSUMABLES : (SECTION_ORDER.includes(section) ? section : ItemsSection.EQUIPMENT);
   let y = bounds.y + frame.pad;
 
   // Previous, Close and next along the foot, where the thumb already is; Close alone in

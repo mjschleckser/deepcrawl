@@ -247,15 +247,15 @@ structure and the rules; the numbers stay tunable without rewriting a spec or a 
 
 ## The Items screen
 
-- [x] **PRESENT-ITEMS-001**: When the player performs `ITEMS` during exploration while no prompt is pending and no screen is open, the system shall open the Items screen on its All section.
+- [x] **PRESENT-ITEMS-001**: When the player performs `ITEMS` during exploration while no prompt is pending and no screen is open, the system shall open the Items screen on its Equipment section.
 - [x] **PRESENT-ITEMS-002**: While the Items screen is open out of a fight, when the player performs `ITEMS`, presses `Escape` from the list, or presses the screen's Close control, the system shall close it.
 - [x] **PRESENT-ITEMS-003**: The system shall hold whether the Items screen is open, its section, its highlighted row, the item open on it and that item's highlighted character as view state in the presentation layer, and shall mark exploration's menu open while it is open out of a fight.
 - [x] **PRESENT-ITEMS-004**: While the Items screen is open, the system shall discard every movement verb and every party action other than `ITEMS`, and shall draw neither the navigation zones nor the party action bar.
-- [x] **PRESENT-ITEMS-005**: The system shall draw across the head of the Items screen's list the tabs All, Equipment, Consumables and Food, the open one marked, where Equipment holds weapons, shields and armour, Consumables holds potions and tomes, Food holds food, and All holds the whole pack.
+- [x] **PRESENT-ITEMS-005**: The system shall draw across the head of the Items screen's list the tabs Equipment, Consumables and Food, the open one marked, where Equipment holds weapons, shields and armour, Consumables holds potions and tomes, and Food holds food.
 - [x] **PRESENT-ITEMS-006**: The system shall draw in the Items screen's list every item of the open section in the pack's order, or a mark that the section is empty, and no worn item.
 - [x] **PRESENT-ITEMS-007**: The system shall draw beneath every item on the Items screen its slot and the numbers it carries: a weapon's skill and damage; an armour's category and armour; a shield's armour.
 - [x] **PRESENT-ITEMS-008**: The system shall draw no row of the Items screen's list greyed.
-- [x] **PRESENT-ITEMS-009**: While the Items screen's list is open out of a fight, when the player presses a tab, a number key from `1` to `4`, the drawn previous or next control, the left or right arrow key, `A` or `D`, the system shall show that section, or the previous or next one with wrap-around.
+- [x] **PRESENT-ITEMS-009**: While the Items screen's list is open out of a fight, when the player presses a tab, a number key from `1` to `3`, the drawn previous or next control, the left or right arrow key, `A` or `D`, the system shall show that section, or the previous or next one with wrap-around.
 - [x] **PRESENT-ITEMS-010**: When the player presses a row of the Items screen's list, the system shall open that item's page.
 - [x] **PRESENT-ITEMS-011**: The system shall draw on an item's page its name in its rarity's colour, its tier and kind, every number it carries on a line of its own, how many the pack holds when more than one, every enchantment it carries, and its description.
 - [x] **PRESENT-ITEMS-012**: The system shall draw on an item's page, under Equip to, Use on or Read for equipment, a potion or a tome, a row for every character in the party saying what taking it would do, greyed with the reason where that character cannot take it, and a press on a greyed row shall do nothing.

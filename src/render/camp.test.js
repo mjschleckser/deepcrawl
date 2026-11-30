@@ -173,7 +173,7 @@ describe('hunger', () => {
   it('shows food on the Items screen as what it adds to the pot, and offers it to nobody', () => {
     const { controller, party } = harness();
     pressKey(controller, 'i');
-    pressKey(controller, '4');
+    pressKey(controller, '3');
     const row = plan(controller, 'items').entries.find((e) => e.kind === 'ROW' && e.name === 'Ration ×6');
 
     expect(row.detail).toBe('fullness 600 · heals 2');

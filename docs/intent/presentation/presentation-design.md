@@ -785,16 +785,16 @@ In a fight, the Items option opens it for the character whose turn it is. `I`,
 
 ### Sections
 
-The pack is shown **a section at a time**: **All**, **Equipment**, **Consumables** and
+The pack is shown **a section at a time**: **Equipment**, **Consumables** and
 **Food**. Equipment is what can be worn — weapons, shields and armour. Consumables are
 what is used up from the pack — potions and tomes. Food is what goes in the pot at camp.
-All is the whole pack. A pack that has grown long is easier to read a kind at a time, and
+There is no section holding the whole pack: every item belongs to exactly one section. A pack that has grown long is easier to read a kind at a time, and
 the question a player brings to it is usually about one kind: *what can I put on*, *what
 can I drink*.
 
 ```
 ┌────────────────── Items ─────────────────┐
-│  All  Equipment  Consumables  Food       │
+│  Equipment  Consumables  Food            │
 │ Equipment                     564 gold   │
 │ Elder Staff                              │
 │   Epic · Main hand · Light Weapon · 11   │
@@ -807,8 +807,8 @@ can I drink*.
 
 **The sections run across the head of the page as tabs**, the open one marked, and a
 press on a tab opens it. **Previous and next at the foot step through them**, wrapping
-round, as do the left and right arrow keys and `A` and `D`; the number keys `1` to `4`
-open the section in that place. The screen opens on All every time.
+round, as do the left and right arrow keys and `A` and `D`; the number keys `1` to `3`
+open the section in that place. The screen opens on Equipment every time.
 
 Each section lists its items in the pack's order, with the party's gold on the section's
 heading, or says that it holds nothing. **Identical consumables and food share one
@@ -1177,7 +1177,7 @@ screen the player can see but the game cannot have.
 | Where a page's controls sit | Previous, Close and next in one row along the foot, the name across the head | Arrows either side of the name with Close at the top right | The top of a phone is out of a thumb's reach, and paging and closing are the most frequent presses on these screens. The name stays at the head, where reading starts and where it has the full width. |
 | Paging keys | The arrow keys, `A` and `D`, and `1` to `4` | Arrow keys alone; a dedicated pair of keys | `A` and `D` are the turn keys and free while the screen holds the input, so a keyboard player pages without moving their hand. The number keys match how fights already address a slot by number. |
 | Where equipment changes | From the pack, on an item's page, choosing who; and from a character's page, choosing what for a slot | A page per character on the Items screen, its pack items pressed to put on; the party screen read-only | A page per character makes a long pack a list to read four times, and makes the player find the right character before they can find the item. Starting from the item answers *who should have this*; starting from the slot answers *what should Bram hold*. Both questions come up, and each screen answers the one that starts there. |
-| How the pack is sorted | Sections — All, Equipment, Consumables, Food — as tabs paged by the foot's arrows | One long list; a filter menu; sorting by kind within one list | One list grows unreadable as loot accumulates. Sections a press apart keep each kind short, and keep the paging the foot's arrows already did. |
+| How the pack is sorted | Sections — Equipment, Consumables, Food — as tabs paged by the foot's arrows | One long list; a filter menu; sorting by kind within one list; an All section beside the others | One list grows unreadable as loot accumulates. Sections a press apart keep each kind short, and keep the paging the foot's arrows already did. An All section is that one long list again, a tab away. |
 | Items in a fight | Consumables only, for the acting character | The whole pack, with equipping taking the turn | Changing kit mid-fight was a turn spent for a small gain, and a sectioned pack in a fight is more to read while the fight waits. Drinking is what a fight needs from the pack. |
 | The screen's name | Items, everywhere it is reached | Inventory in a fight and Pack on the action bar | One thing under two names reads as two things. *Items* is short enough for a button on a phone and names what is on the screen rather than a container. |
 | What a press on an item does | Acts at once: equips from the pack, or takes off | Selecting first and confirming with a second press | Every change is reversible by the same screen, so a confirmation would make the common case cost twice to guard the rare one. A fight's target menu already acts on a single press. |

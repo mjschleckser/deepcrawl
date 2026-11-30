@@ -213,7 +213,7 @@ describe('a tome on the Items screen', () => {
     const { controller, party, state } = harness();
     stow(party, tome());
     pressKey(controller, 'i');
-    pressKey(controller, '3');
+    pressKey(controller, '2');
 
     expect(itemRow(controller, 'Tome of Fire Bolt')).toMatchObject({ detail: 'Rare · Teaches Fire Bolt' });
     tap(controller, itemRow(controller, 'Tome of Fire Bolt').box);

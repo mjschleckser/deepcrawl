@@ -654,7 +654,7 @@ const itemsInFight = (controller) => Boolean(controller.fight?.pending?.items);
 /** The Items screen's view state, made on first need: a fight opens it without asking. */
 function itemsScreenOf(controller) {
   controller.itemsScreen ??= {
-    section: ItemsSection.ALL, selected: 0, scroll: 0, follow: true, open: null,
+    section: ItemsSection.EQUIPMENT, selected: 0, scroll: 0, follow: true, open: null,
     fromFight: itemsInFight(controller),
   };
   return controller.itemsScreen;
